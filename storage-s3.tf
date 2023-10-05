@@ -30,6 +30,7 @@
 #   }
 # }
 
+### This block works in vcs-workdflow and non-vcs
 resource "aws_iam_policy" "s3_access_policy" {
   name        = "S3AccessPolicy"
   description = "My policy that grants read and write access to a specific S3 bucket"

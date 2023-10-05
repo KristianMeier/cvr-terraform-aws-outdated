@@ -1,17 +1,25 @@
-### VPC
+### This is a non-vcs-flow block
+# terraform {
+#     required_providers {
+#       aws = {
+#         source = "hashicorp/aws"
+#       }
+#     }
+# }
+
 terraform {
-  #   required_providers {
-  #     aws = {
-  #       source = "hashicorp/aws"
-  #     }
-  #   }
   required_version = ">= 0.14.0"
 }
 
+## This is a non-vcs-flow block
+# provider "aws" {
+#   region = "eu-north-1"
+#     shared_credentials_files = ["~/.aws/credentials"]
+#     profile                  = "Kristian"
+# }
+
 provider "aws" {
   region = "eu-north-1"
-  #   shared_credentials_files = ["~/.aws/credentials"]
-  #   profile                  = "Kristian"
 }
 
 # resource "aws_vpc" "mtc_vpc" {
@@ -93,6 +101,7 @@ provider "aws" {
 #   }
 # }
 
+### This is non-vcs-flow clud block
 # resource "aws_key_pair" "dev_key_pair" {
 #   key_name   = "dev_node_key"
 #   public_key = file("~/.ssh/dev_node_key.pub")
