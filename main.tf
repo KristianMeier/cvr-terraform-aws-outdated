@@ -1,17 +1,17 @@
 ### VPC
 terraform {
-#   required_providers {
-#     aws = {
-#       source = "hashicorp/aws"
-#     }
-#   }
-    required_version = ">= 0.14.0"
+  #   required_providers {
+  #     aws = {
+  #       source = "hashicorp/aws"
+  #     }
+  #   }
+  required_version = ">= 0.14.0"
 }
 
 provider "aws" {
-  region                   = "eu-north-1"
-#   shared_credentials_files = ["~/.aws/credentials"]
-#   profile                  = "Kristian"
+  region = "eu-north-1"
+  #   shared_credentials_files = ["~/.aws/credentials"]
+  #   profile                  = "Kristian"
 }
 
 # resource "aws_vpc" "mtc_vpc" {
@@ -97,6 +97,11 @@ provider "aws" {
 #   key_name   = "dev_node_key"
 #   public_key = file("~/.ssh/dev_node_key.pub")
 # }
+
+resource "aws_key_pair" "dev_key_pair" {
+  key_name   = "dev_node_key"
+  public_key = var.public_key_content
+}
 
 resource "aws_placement_group" "spread_pg" {
   name     = "my-spread-placement-group"

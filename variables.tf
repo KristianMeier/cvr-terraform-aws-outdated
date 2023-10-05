@@ -1,3 +1,8 @@
+variable "public_key_content" {
+  description = "Content of the public key"
+  type        = string
+}
+
 variable "s3_access_policy" {
   type = any
 
@@ -18,7 +23,7 @@ variable "s3_access_policy" {
   }
 }
 
-variable "lambda_policy"{
+variable "lambda_policy" {
   type = any
 
   default = {
