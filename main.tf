@@ -8,11 +8,11 @@ terraform {
     required_version = ">= 0.14.0"
 }
 
-# provider "aws" {
-#   region                   = "eu-north-1"
-#   shared_credentials_files = ["~/.aws/credentials"]
-#   profile                  = "Kristian"
-# }
+provider "aws" {
+  region                   = "eu-north-1"
+  shared_credentials_files = ["~/.aws/credentials"]
+  profile                  = "Kristian"
+}
 
 # resource "aws_vpc" "mtc_vpc" {
 #   cidr_block           = "10.123.0.0/16"
