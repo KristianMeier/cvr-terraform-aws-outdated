@@ -1,115 +1,104 @@
-### This is a non-vcs-flow block
-# terraform {
-#     required_providers {
-#       aws = {
-#         source = "hashicorp/aws"
-#       }
-#     }
-# }
-
 terraform {
+  # Beneath is for CLI-driven workflow
+  #     required_providers {
+  #       aws = {
+  #         source = "hashicorp/aws"
+  #       }
   required_version = ">= 0.14.0"
 }
 
-## This is a non-vcs-flow block
-# provider "aws" {
-#   region = "eu-north-1"
-#     shared_credentials_files = ["~/.aws/credentials"]
-#     profile                  = "Kristian"
-# }
 
 provider "aws" {
   region = "eu-north-1"
+  # Beneath is for CLI-driven workflow
+  #   shared_credentials_files = ["~/.aws/credentials"]
+  # profile                  = "Kristian"
 }
 
-# resource "aws_vpc" "mtc_vpc" {
-#   cidr_block           = "10.123.0.0/16"
-#   enable_dns_hostnames = true
-#   enable_dns_support   = true
+resource "aws_vpc" "mtc_vpc" {
+  cidr_block           = "10.123.0.0/16"
+  enable_dns_hostnames = true
+  enable_dns_support   = true
 
-#   tags = {
-#     Name = "dev"
-#   }
-# }
+  tags = {
+    Name = "dev"
+  }
+}
 
-# resource "aws_subnet" "mtc_public_subnet" {
-#   vpc_id                  = aws_vpc.mtc_vpc.id
-#   cidr_block              = "10.123.1.0/24"
-#   map_public_ip_on_launch = true
-#   availability_zone       = "eu-north-1a"
+resource "aws_subnet" "mtc_public_subnet" {
+  vpc_id                  = aws_vpc.mtc_vpc.id
+  cidr_block              = "10.123.1.0/24"
+  map_public_ip_on_launch = true
+  availability_zone       = "eu-north-1a"
 
-#   tags = {
-#     Name = "dev-public"
-#   }
-# }
+  tags = {
+    Name = "dev-public"
+  }
+}
 
-# resource "aws_subnet" "mtc_public_subnet_2" {
-#   vpc_id                  = aws_vpc.mtc_vpc.id
-#   cidr_block              = "10.123.2.0/24"
-#   map_public_ip_on_launch = true
-#   availability_zone       = "eu-north-1b"
+resource "aws_subnet" "mtc_public_subnet_2" {
+  vpc_id                  = aws_vpc.mtc_vpc.id
+  cidr_block              = "10.123.2.0/24"
+  map_public_ip_on_launch = true
+  availability_zone       = "eu-north-1b"
 
-#   tags = {
-#     Name = "dev-public-eu-north-1b"
-#   }
-# }
+  tags = {
+    Name = "dev-public-eu-north-1b"
+  }
+}
 
-# resource "aws_internet_gateway" "mtc_internet_gateway" {
-#   vpc_id = aws_vpc.mtc_vpc.id
+resource "aws_internet_gateway" "mtc_internet_gateway" {
+  vpc_id = aws_vpc.mtc_vpc.id
 
-#   tags = {
-#     Name = "dev-igw"
-#   }
-# }
+  tags = {
+    Name = "dev-igw"
+  }
+}
 
-# resource "aws_route_table" "mtc_public_rt" {
-#   vpc_id = aws_vpc.mtc_vpc.id
+resource "aws_route_table" "mtc_public_rt" {
+  vpc_id = aws_vpc.mtc_vpc.id
 
-#   tags = {
-#     Name = "dev-public-rt"
-#   }
-# }
+  tags = {
+    Name = "dev-public-rt"
+  }
+}
 
-# resource "aws_route" "default_route" {
-#   route_table_id         = aws_route_table.mtc_public_rt.id
-#   destination_cidr_block = "0.0.0.0/0"
-#   gateway_id             = aws_internet_gateway.mtc_internet_gateway.id
-# }
+resource "aws_route" "default_route" {
+  route_table_id         = aws_route_table.mtc_public_rt.id
+  destination_cidr_block = "0.0.0.0/0"
+  gateway_id             = aws_internet_gateway.mtc_internet_gateway.id
+}
 
-# resource "aws_route_table_association" "mtc_public_assoc" {
-#   subnet_id      = aws_subnet.mtc_public_subnet.id
-#   route_table_id = aws_route_table.mtc_public_rt.id
-# }
+resource "aws_route_table_association" "mtc_public_assoc" {
+  subnet_id      = aws_subnet.mtc_public_subnet.id
+  route_table_id = aws_route_table.mtc_public_rt.id
+}
 
-# resource "aws_security_group" "mtc_sg" {
-#   name        = "dev_sg"
-#   description = "dev security group"
-#   vpc_id      = aws_vpc.mtc_vpc.id
+resource "aws_security_group" "mtc_sg" {
+  name        = "dev_sg"
+  description = "dev security group"
+  vpc_id      = aws_vpc.mtc_vpc.id
 
-#   ingress {
-#     from_port   = 0
-#     to_port     = 0
-#     protocol    = "-1"
-#     cidr_blocks = ["0.0.0.0/0"]
-#   }
+  ingress {
+    from_port   = 0
+    to_port     = 0
+    protocol    = "-1"
+    cidr_blocks = ["0.0.0.0/0"]
+  }
 
-#   egress {
-#     from_port   = 0
-#     to_port     = 0
-#     protocol    = "-1"
-#     cidr_blocks = ["0.0.0.0/0"]
-#   }
-# }
-
-### This is non-vcs-flow clud block
-# resource "aws_key_pair" "dev_key_pair" {
-#   key_name   = "dev_node_key"
-#   public_key = file("~/.ssh/dev_node_key.pub")
-# }
+  egress {
+    from_port   = 0
+    to_port     = 0
+    protocol    = "-1"
+    cidr_blocks = ["0.0.0.0/0"]
+  }
+}
 
 resource "aws_key_pair" "dev_key_pair" {
-  key_name   = "dev_node_key"
-  public_key = var.public_key_content
+  key_name = "dev_node_key"
+  #   public_key = var.public_key_content
+  # Beneath is for CLI-driven workflow
+  public_key = file("~/.ssh/dev_node_key.pub")
 }
 
 resource "aws_placement_group" "spread_pg" {
@@ -117,23 +106,23 @@ resource "aws_placement_group" "spread_pg" {
   strategy = "spread"
 }
 
-# resource "aws_instance" "dev_node" {
-#   ami                    = "ami-0d4f49135e57daf78"
-#   instance_type          = "t3.micro"
-#   key_name               = aws_key_pair.dev_key_pair.key_name
-#   vpc_security_group_ids = [aws_security_group.mtc_sg.id]
-#   subnet_id              = aws_subnet.mtc_public_subnet.id
-#   user_data              = file("../scripts/user-data-linux-2.sh")
-#   iam_instance_profile   = aws_iam_instance_profile.ec2_access_profile.name
+resource "aws_instance" "dev_node" {
+  ami                    = "ami-0d4f49135e57daf78"
+  instance_type          = "t3.micro"
+  key_name               = aws_key_pair.dev_key_pair.key_name
+  vpc_security_group_ids = [aws_security_group.mtc_sg.id]
+  subnet_id              = aws_subnet.mtc_public_subnet.id
+  user_data              = file("scripts/user-data-linux-2.sh")
+  iam_instance_profile   = aws_iam_instance_profile.ec2_access_profile.name
 
-#   root_block_device {
-#     volume_size = 10
-#   }
+  root_block_device {
+    volume_size = 10
+  }
 
-#   tags = {
-#     Name = "dev-node"
-#   }
-# }
+  tags = {
+    Name = "dev-node"
+  }
+}
 
 # resource "aws_route53_zone" "kkm_zone" {
 #   name = "kkm-terraform.com"
@@ -145,7 +134,7 @@ resource "aws_placement_group" "spread_pg" {
 
 # resource "aws_acm_certificate" "cert" {
 #   domain_name               = "kkm-terraform.com"
-#   validation_method         = "EMAIL"
+#   validation_method         = "DNS"
 #   subject_alternative_names = ["www.kkm-terraform.com"]
 
 #   tags = {
