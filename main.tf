@@ -95,10 +95,10 @@ resource "aws_security_group" "mtc_sg" {
 }
 
 resource "aws_key_pair" "dev_key_pair" {
-  key_name = "dev_node_key"
-  #   public_key = var.public_key_content
+  key_name   = "dev_node_key"
+  public_key = var.public_key_content
   # Beneath is for CLI-driven workflow
-  public_key = file("~/.ssh/dev_node_key.pub")
+  #   public_key = file("~/.ssh/dev_node_key.pub")
 }
 
 resource "aws_placement_group" "spread_pg" {
