@@ -16,6 +16,6 @@ resource "aws_flow_log" "vpc_flow_log" {
   traffic_type         = "ALL"
   vpc_id               = aws_vpc.mtc_vpc.id
 
-  # Writes to my_bucket
+  # Writes to my_bucket in user_data
   depends_on = [aws_s3_bucket.my_bucket]
 }
