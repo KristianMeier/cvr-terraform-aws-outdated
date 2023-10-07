@@ -20,7 +20,7 @@ resource "aws_lambda_function" "cvr_dk" {
   handler       = "index.handler"
   runtime       = "nodejs18.x"
   role          = aws_iam_role.lambda_role.arn
-  filename      = "scripts/index.js.zip"
+  filename      = "static/index.js.zip"
 }
 
 resource "aws_api_gateway_rest_api" "api" {
