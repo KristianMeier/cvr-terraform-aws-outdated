@@ -50,7 +50,7 @@ resource "aws_iam_role_policy_attachment" "attach_s3_access_policy" {
 }
 
 resource "aws_iam_instance_profile" "ec2_access_profile" {
-  name = "EC2S3AccessProfile"
+  name = "EC2S3AccessProfileNew"
   role = aws_iam_role.ec2_s3_access_role.name
 }
 
