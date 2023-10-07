@@ -64,5 +64,18 @@ resource "aws_s3_bucket_versioning" "my_bucket_versioning" {
 
 resource "aws_s3_bucket_policy" "my_bucket_policy" {
   bucket = aws_s3_bucket.my_bucket.id
-  policy = jsonencode(var.s3_bucket_policy)
+  policy = jsonencode({
+    Version = "2012-10-17",
+    Statement = [
+      {
+        Sid    = "Grant CloudFront Origin Access Identity OAI permission to read the bucket",
+        Effect = "Allow",
+        Principal = {
+          AWS = "arn:aws:iam::cloudfront:user/CloudFront Origin Access Identity E3KQYHDS1D48EM"
+        },
+        Action   = "s3:GetObject",
+        Resource = "arn:aws:s3:::krille-unikt-navn-hihi/*",
+      }
+    ]
+  })
 }
