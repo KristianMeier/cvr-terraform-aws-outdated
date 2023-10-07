@@ -40,8 +40,10 @@ data "aws_iam_policy_document" "s3_bucket_policy" {
     effect    = "Allow"
     principals {
       type        = "AWS"
-      identifiers = ["arn:aws:iam::cloudfront:user/CloudFront Origin Access Identity E3KQYHDS1D48EM"]
+      identifiers = ["arn:aws:iam::cloudfront:user/CloudFront Origin Access Identity E1VR92NO4UKVRF"]
     }
+
+
   }
 }
 

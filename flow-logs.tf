@@ -1,7 +1,6 @@
-
 resource "aws_iam_role" "vpc_flow_logs_role" {
   name               = "VPCFlowLogsRole"
-  assume_role_policy = data.aws_iam_policy_document.vpc_flow_logs_policy.json
+  assume_role_policy = data.aws_iam_policy_document.flow_logs_policy.json
 }
 
 resource "aws_iam_role_policy" "vpc_flow_logs_policy" {

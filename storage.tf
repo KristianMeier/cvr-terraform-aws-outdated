@@ -77,7 +77,10 @@ resource "aws_s3_bucket_versioning" "my_bucket_versioning" {
 resource "aws_s3_bucket_policy" "my_bucket_policy" {
   bucket = aws_s3_bucket.my_bucket.id
   policy = data.aws_iam_policy_document.s3_bucket_policy.json
+
+  depends_on = [aws_s3_bucket.my_bucket]
 }
+
 
 resource "aws_cloudfront_origin_access_identity" "oai" {
   comment = "OAI for krille-unikt-navn-hihi bucket"
