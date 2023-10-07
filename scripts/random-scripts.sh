@@ -13,6 +13,9 @@ aws s3 cp s3://krille-unikt-navn-hihi local-directory/ --recursive
 # Pull Terraform Cloud State
 terraform state pull > local.tfstate
 
+# Pull localstate from cloud
+terraform state pull > terraform.tfstate
+
 # Python
 python3 -m venv /scripts/python/
 source /Users/kristianmeier/Documents/python/bin/activate

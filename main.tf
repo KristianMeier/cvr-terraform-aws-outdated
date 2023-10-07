@@ -4,8 +4,18 @@ terraform {
   #       aws = {
   #         source = "hashicorp/aws"
   #       }
+  backend "remote" {
+    hostname     = "app.terraform.io"
+    organization = "krme-org"
+
+    workspaces {
+      name = "terraform-cvr"
+    }
+  }
   required_version = ">= 0.14.0"
 }
+
+
 
 
 provider "aws" {
@@ -124,27 +134,27 @@ resource "aws_instance" "dev_node" {
   }
 }
 
-# resource "aws_route53_zone" "kkm_zone" {
-#   name = "kkm-terraform.com"
+resource "aws_route53_zone" "kkm_zone" {
+  name = "kkm-terraform.com"
 
-#   tags = {
-#     Name = "kkm-terraform-hosted-zone"
-#   }
-# }
+  tags = {
+    Name = "kkm-terraform-hosted-zone"
+  }
+}
 
-# resource "aws_acm_certificate" "cert" {
-#   domain_name               = "kkm-terraform.com"
-#   validation_method         = "DNS"
-#   subject_alternative_names = ["www.kkm-terraform.com"]
+resource "aws_acm_certificate" "cert" {
+  domain_name               = "kkm-terraform.com"
+  validation_method         = "DNS"
+  subject_alternative_names = ["www.kkm-terraform.com"]
 
-#   tags = {
-#     Name = "kkm-terraform-cert"
-#   }
+  tags = {
+    Name = "kkm-terraform-cert"
+  }
 
-#   lifecycle {
-#     create_before_destroy = true
-#   }
-# }
+  lifecycle {
+    create_before_destroy = true
+  }
+}
 
 # resource "aws_route53_record" "cert_validation" {
 #   for_each   = { for dvo in aws_acm_certificate.cert.domain_validation_options : dvo.resource_record_name => dvo }
