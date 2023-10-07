@@ -48,7 +48,7 @@ resource "aws_s3_bucket_lifecycle_configuration" "my_bucket_lifecycle" {
 resource "aws_iam_policy" "s3_access_policy" {
   name        = "S3AccessPolicy"
   description = "My policy that grants read and write access to a specific S3 bucket"
-  policy      = jsonencode(var.s3_access_policy)
+  policy      = data.aws_iam_policy_document.s3_access_policy.json
 }
 
 resource "aws_iam_role" "ec2_s3_access_role" {
@@ -76,21 +76,7 @@ resource "aws_s3_bucket_versioning" "my_bucket_versioning" {
 
 resource "aws_s3_bucket_policy" "my_bucket_policy" {
   bucket = aws_s3_bucket.my_bucket.id
-  policy = jsonencode({
-    Version = "2012-10-17",
-    Statement = [
-      {
-        Sid    = "Grant CloudFront Origin Access Identity OAI permission to read the bucket",
-        Effect = "Allow",
-        Principal = {
-          AWS = "arn:aws:iam::cloudfront:user/CloudFront Origin Access Identity ${aws_cloudfront_origin_access_identity.oai.id}"
-        },
-
-        Action   = "s3:GetObject",
-        Resource = "arn:aws:s3:::krille-unikt-navn-hihi/*",
-      }
-    ]
-  })
+  policy = data.aws_iam_policy_document.s3_bucket_policy.json
 }
 
 resource "aws_cloudfront_origin_access_identity" "oai" {

@@ -1,12 +1,13 @@
 # resource "aws_iam_role" "lambda_role" {
 #   name               = "cvrDkTitleLambdaRole"
-#   assume_role_policy = jsonencode(var.lambda_policy)
+#   assume_role_policy = data.aws_iam_policy_document.lambda_policy.json
 # }
 
 # resource "aws_iam_role_policy" "lambda_s3_access" {
 #   name   = "LambdaS3AccessPolicy"
 #   role   = aws_iam_role.lambda_role.id
-#   policy = jsonencode(var.s3_access_policy)
+#   policy = data.aws_iam_policy_document.s3_access_policy.json
+
 # }
 
 # resource "aws_iam_role_policy_attachment" "lambda_logs" {
