@@ -11,8 +11,11 @@
 # }
 
 # resource "aws_flow_log" "vpc_flow_log" {
-#   log_destination      = "arn:aws:s3:::krille-unikt-navn-hihi"
+#   log_destination      = aws_s3_bucket.my_bucket.arn
 #   log_destination_type = "s3"
 #   traffic_type         = "ALL"
 #   vpc_id               = aws_vpc.mtc_vpc.id
+
+#   # Writes to my_bucket
+#   depends_on = [aws_s3_bucket.my_bucket]
 # }

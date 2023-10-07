@@ -19,6 +19,7 @@
 #   threshold           = "85"
 #   alarm_description   = "This metric checks EC2 instances for high CPU usage"
 #   alarm_actions       = [aws_sns_topic.cpu_alarm_topic.arn]
+#   depends_on          = [aws_instance.dev_node]
 
 #   dimensions = {
 #     InstanceId = aws_instance.dev_node.id

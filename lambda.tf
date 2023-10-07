@@ -1,6 +1,5 @@
 # resource "aws_iam_role" "lambda_role" {
-#   name = "cvrDkTitleLambdaRole"
-
+#   name               = "cvrDkTitleLambdaRole"
 #   assume_role_policy = jsonencode(var.lambda_policy)
 # }
 
@@ -20,9 +19,8 @@
 #   handler       = "index.handler"
 #   runtime       = "nodejs18.x"
 #   role          = aws_iam_role.lambda_role.arn
-
-#   s3_bucket = "krille-unikt-navn-hihi"
-#   s3_key    = "index.js.zip"
+#   s3_bucket     = "krille-unikt-navn-hihi"
+#   s3_key        = "index.js.zip"
 # }
 
 # resource "aws_api_gateway_rest_api" "api" {
@@ -38,10 +36,9 @@
 # }
 
 # resource "aws_api_gateway_integration" "root_get_integration" {
-#   rest_api_id = aws_api_gateway_rest_api.api.id
-#   resource_id = aws_api_gateway_rest_api.api.root_resource_id
-#   http_method = aws_api_gateway_method.root_get.http_method
-
+#   rest_api_id             = aws_api_gateway_rest_api.api.id
+#   resource_id             = aws_api_gateway_rest_api.api.root_resource_id
+#   http_method             = aws_api_gateway_method.root_get.http_method
 #   integration_http_method = "POST"
 #   type                    = "AWS_PROXY"
 #   uri                     = aws_lambda_function.cvr_dk.invoke_arn

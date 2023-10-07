@@ -6,7 +6,7 @@
 
 #   vpc_security_group_ids = [aws_security_group.mtc_sg.id]
 
-#   user_data = base64encode(file("../scripts/user-data-linux-2.sh"))
+#   user_data = base64encode(file("scripts/user-data-linux-2.sh"))
 
 #   iam_instance_profile {
 #     name = aws_iam_instance_profile.ec2_access_profile.name
