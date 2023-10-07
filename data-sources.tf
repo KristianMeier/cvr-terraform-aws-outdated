@@ -8,4 +8,60 @@ data "aws_iam_policy_document" "ec2_assume_role_policy" {
   }
 }
 
+data "aws_iam_policy_document" "s3_access_policy" {
+  statement {
+    actions = [
+      "s3:GetObject",
+      "s3:PutObject",
+      "s3:ListBucket",
+      "s3:CreateBucket"
+    ]
+    resources = ["arn:aws:s3:::krille-unikt-navn-hihi/*"]
+    effect    = "Allow"
+  }
+}
+
+data "aws_iam_policy_document" "lambda_policy" {
+  statement {
+    actions = ["sts:AssumeRole"]
+    principals {
+      type        = "Service"
+      identifiers = ["lambda.amazonaws.com"]
+    }
+    effect = "Allow"
+  }
+}
+
+data "aws_iam_policy_document" "s3_bucket_policy" {
+  statement {
+    sid       = "Grant CloudFront Origin Access Identity OAI permission to read the bucket"
+    actions   = ["s3:GetObject"]
+    resources = ["arn:aws:s3:::krille-unikt-navn-hihi/*"]
+    effect    = "Allow"
+    principals {
+      type        = "AWS"
+      identifiers = ["arn:aws:iam::cloudfront:user/CloudFront Origin Access Identity E3KQYHDS1D48EM"]
+    }
+  }
+}
+
+
+data "aws_iam_policy_document" "vpc_flow_logs_policy" {
+  statement {
+    actions = ["sts:AssumeRole"]
+    effect  = "Allow"
+
+  }
+}
+
+data "aws_iam_policy_document" "flow_logs_policy" {
+  statement {
+    actions = ["sts:AssumeRole"]
+    effect  = "Allow"
+    principals {
+      type        = "Service"
+      identifiers = ["vpc-flow-logs.amazonaws.com"]
+    }
+  }
+}
 
