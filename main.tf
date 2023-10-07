@@ -142,6 +142,7 @@ resource "aws_route53_zone" "kkm_zone" {
   }
 }
 
+# Install
 resource "aws_acm_certificate" "cert" {
   domain_name               = "kkm-terraform.com"
   validation_method         = "DNS"
@@ -155,6 +156,22 @@ resource "aws_acm_certificate" "cert" {
     create_before_destroy = true
   }
 }
+
+# locals {
+#   dvo = aws_acm_certificate.cert.domain_validation_options
+# }
+
+# resource "aws_route53_record" "cert_validation" {
+#   for_each = { for idx, option in local.dvo : tostring(idx) => option.resource_record_name }
+
+#   name    = each.value
+#   type    = local.dvo[each.key].resource_record_type
+#   zone_id = aws_route53_zone.kkm_zone.zone_id
+#   records = [local.dvo[each.key].resource_record_value]
+#   ttl     = 60
+
+#   depends_on = [aws_acm_certificate.cert]
+# }
 
 resource "aws_route53_record" "cert_validation" {
   for_each   = { for dvo in aws_acm_certificate.cert.domain_validation_options : dvo.resource_record_name => dvo }
@@ -192,7 +209,7 @@ resource "aws_route53_record" "kkm_www_A_record" {
 
 resource "aws_acm_certificate_validation" "cert_validation" {
   certificate_arn         = aws_acm_certificate.cert.arn
-validation_record_fqdns = [for r in values(aws_route53_record.cert_validation) : r.fqdn]
+  validation_record_fqdns = [for r in values(aws_route53_record.cert_validation) : r.fqdn]
   depends_on              = [aws_route53_record.cert_validation]
 }
 
