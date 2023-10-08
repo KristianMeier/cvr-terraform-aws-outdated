@@ -23,16 +23,10 @@ terraform {
   #     name = "terraform-cvr"
   #   }
   # }
-
-  # Both VCS and CLI driver.
-
 }
 
 provider "aws" {
   region = "eu-north-1"
-  # Beneath is for CLI-driven workflow
-  #   shared_credentials_files = ["~/.aws/credentials"]
-  # profile                  = "Kristian"
 }
 
 resource "aws_vpc" "mtc_vpc" {
@@ -150,9 +144,8 @@ resource "aws_route53_zone" "kkm_zone" {
   }
 }
 
-# Install
 resource "aws_acm_certificate" "cert" {
-  domain_name               = "kkm-terraform.com"
+  domain_name = "kkm-terraform.com"
   # This needs to be DNS. Otherwise terraform state show aws_acm_certificate.cert.domain_validation_options
   # is empty and the 2 route53 records are not created.
   validation_method         = "DNS"
@@ -228,11 +221,16 @@ resource "aws_lb_listener" "http_to_https_redirect" {
   }
 }
 
+
+locals {
+  dvo = tolist(aws_acm_certificate.cert.domain_validation_options)
+}
+
 resource "aws_route53_record" "cert_validation_1" {
   zone_id    = aws_route53_zone.kkm_zone.zone_id
-  name       = tolist(aws_acm_certificate.cert.domain_validation_options)[0].resource_record_name
-  type       = tolist(aws_acm_certificate.cert.domain_validation_options)[0].resource_record_type
-  records    = [tolist(aws_acm_certificate.cert.domain_validation_options)[0].resource_record_value]
+  name       = local.dvo[0].resource_record_name
+  type       = local.dvo[0].resource_record_type
+  records    = [local.dvo[0].resource_record_value]
   ttl        = 60
   depends_on = [aws_acm_certificate.cert]
 }
@@ -240,9 +238,9 @@ resource "aws_route53_record" "cert_validation_1" {
 # This must be created with 
 resource "aws_route53_record" "cert_validation_2" {
   zone_id    = aws_route53_zone.kkm_zone.zone_id
-  name       = tolist(aws_acm_certificate.cert.domain_validation_options)[1].resource_record_name
-  type       = tolist(aws_acm_certificate.cert.domain_validation_options)[1].resource_record_type
-  records    = [tolist(aws_acm_certificate.cert.domain_validation_options)[1].resource_record_value]
+  name       = local.dvo[1].resource_record_name
+  type       = local.dvo[1].resource_record_type
+  records    = [local.dvo[1].resource_record_value]
   ttl        = 60
   depends_on = [aws_acm_certificate.cert]
 }
