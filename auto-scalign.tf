@@ -1,31 +1,31 @@
-# resource "aws_launch_template" "dev_node_lt" {
-#   name_prefix   = "dev-node-lt-"
-#   image_id      = "ami-0d4f49135e57daf78"
-#   instance_type = "t3.micro"
-#   key_name      = aws_key_pair.dev_key_pair.key_name
+resource "aws_launch_template" "dev_node_lt" {
+  name_prefix   = "dev-node-lt-"
+  image_id      = "ami-0d4f49135e57daf78"
+  instance_type = "t3.micro"
+  key_name      = aws_key_pair.dev_key_pair.key_name
 
-#   vpc_security_group_ids = [aws_security_group.mtc_sg.id]
+  vpc_security_group_ids = [aws_security_group.mtc_sg.id]
 
-#   user_data = base64encode(file("scripts/user-data-linux-2.sh"))
+  user_data = base64encode(file("scripts/user-data-linux-2.sh"))
 
-#   iam_instance_profile {
-#     name = aws_iam_instance_profile.ec2_access_profile.name
-#   }
+  iam_instance_profile {
+    name = aws_iam_instance_profile.ec2_access_profile.name
+  }
 
-#   block_device_mappings {
-#     device_name = "/dev/sda1"
-#     ebs {
-#       volume_size = 10
-#     }
-#   }
+  block_device_mappings {
+    device_name = "/dev/sda1"
+    ebs {
+      volume_size = 10
+    }
+  }
 
-#   tag_specifications {
-#     resource_type = "instance"
-#     tags = {
-#       Name = "dev-node"
-#     }
-#   }
-# }
+  tag_specifications {
+    resource_type = "instance"
+    tags = {
+      Name = "dev-node"
+    }
+  }
+}
 
 # resource "aws_autoscaling_group" "dev_node_asg" {
 #   name = "dev-asg"

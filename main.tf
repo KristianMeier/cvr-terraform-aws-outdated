@@ -1,22 +1,32 @@
 terraform {
-  # Beneath is for CLI-driven workflow
-  #     required_providers {
-  #       aws = {
-  #         source = "hashicorp/aws"
-  #       }
-  backend "remote" {
-    hostname     = "app.terraform.io"
-    organization = "krme-org"
+  required_version = ">= 0.14.0"
 
+  # CLI driven 
+  cloud {
+    organization = "krme-org"
     workspaces {
       name = "terraform-cvr"
     }
   }
-  required_version = ">= 0.14.0"
+  required_providers {
+    aws = {
+      source = "hashicorp/aws"
+    }
+  }
+
+  # VCS-driven
+  # backend "remote" {
+  #   hostname     = "app.terraform.io"
+  #   organization = "krme-org"
+
+  #   workspaces {
+  #     name = "terraform-cvr"
+  #   }
+  # }
+
+  # Both VCS and CLI driver.
+
 }
-
-
-
 
 provider "aws" {
   region = "eu-north-1"
@@ -107,8 +117,6 @@ resource "aws_security_group" "mtc_sg" {
 resource "aws_key_pair" "dev_key_pair" {
   key_name   = "dev_node_key"
   public_key = var.public_key_content
-  # Beneath is for CLI-driven workflow
-  #   public_key = file("~/.ssh/dev_node_key.pub")
 }
 
 resource "aws_placement_group" "spread_pg" {
@@ -145,6 +153,8 @@ resource "aws_route53_zone" "kkm_zone" {
 # Install
 resource "aws_acm_certificate" "cert" {
   domain_name               = "kkm-terraform.com"
+  # This needs to be DNS. Otherwise terraform state show aws_acm_certificate.cert.domain_validation_options
+  # is empty and the 2 route53 records are not created.
   validation_method         = "DNS"
   subject_alternative_names = ["www.kkm-terraform.com"]
 
@@ -181,18 +191,17 @@ resource "aws_route53_record" "kkm_www_A_record" {
   }
 }
 
-resource "aws_acm_certificate_validation" "cert_validation" {
-  certificate_arn = aws_acm_certificate.cert.arn
-  validation_record_fqdns = [
-    aws_route53_record.cert_validation_1.fqdn,
-    aws_route53_record.cert_validation_2.fqdn
-  ]
-  depends_on = [
-    aws_route53_record.cert_validation_1,
-    aws_route53_record.cert_validation_2
-  ]
-}
-
+# resource "aws_acm_certificate_validation" "cert_validation" {
+#   certificate_arn = aws_acm_certificate.cert.arn
+#   validation_record_fqdns = [
+#     aws_route53_record.cert_validation_1.fqdn,
+#     aws_route53_record.cert_validation_2.fqdn
+#   ]
+#   depends_on = [
+#     aws_route53_record.cert_validation_1,
+#     aws_route53_record.cert_validation_2
+#   ]
+# }
 
 resource "aws_lb" "alb" {
   name                       = "dev-alb"
@@ -228,6 +237,7 @@ resource "aws_route53_record" "cert_validation_1" {
   depends_on = [aws_acm_certificate.cert]
 }
 
+# This must be created with 
 resource "aws_route53_record" "cert_validation_2" {
   zone_id    = aws_route53_zone.kkm_zone.zone_id
   name       = tolist(aws_acm_certificate.cert.domain_validation_options)[1].resource_record_name
@@ -237,31 +247,31 @@ resource "aws_route53_record" "cert_validation_2" {
   depends_on = [aws_acm_certificate.cert]
 }
 
-resource "aws_lb_listener" "backend_listener_4000" {
-  load_balancer_arn = aws_lb.alb.arn
-  port              = "4000"
-  protocol          = "HTTPS"
-  ssl_policy        = "ELBSecurityPolicy-2016-08"
-  certificate_arn   = aws_acm_certificate_validation.cert_validation.certificate_arn
+# resource "aws_lb_listener" "backend_listener_4000" {
+#   load_balancer_arn = aws_lb.alb.arn
+#   port              = "4000"
+#   protocol          = "HTTPS"
+#   ssl_policy        = "ELBSecurityPolicy-2016-08"
+#   certificate_arn   = aws_acm_certificate_validation.cert_validation.certificate_arn
 
-  default_action {
-    type             = "forward"
-    target_group_arn = aws_lb_target_group.backend.arn
-  }
-}
+#   default_action {
+#     type             = "forward"
+#     target_group_arn = aws_lb_target_group.backend.arn
+#   }
+# }
 
-resource "aws_lb_listener" "https_listener_443" {
-  load_balancer_arn = aws_lb.alb.arn
-  port              = "443"
-  protocol          = "HTTPS"
-  ssl_policy        = "ELBSecurityPolicy-2016-08"
-  certificate_arn   = aws_acm_certificate_validation.cert_validation.certificate_arn
+# resource "aws_lb_listener" "https_listener_443" {
+#   load_balancer_arn = aws_lb.alb.arn
+#   port              = "443"
+#   protocol          = "HTTPS"
+#   ssl_policy        = "ELBSecurityPolicy-2016-08"
+#   certificate_arn   = aws_acm_certificate_validation.cert_validation.certificate_arn
 
-  default_action {
-    type             = "forward"
-    target_group_arn = aws_lb_target_group.front_end.arn
-  }
-}
+#   default_action {
+#     type             = "forward"
+#     target_group_arn = aws_lb_target_group.front_end.arn
+#   }
+# }
 
 resource "aws_lb_target_group" "front_end" {
   name     = "dev-tg"
