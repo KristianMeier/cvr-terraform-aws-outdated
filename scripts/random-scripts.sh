@@ -45,6 +45,10 @@ ssh -i ~/.ssh/mtckey ec2-user@$DEV_IP
 [ ! -f /Users/kristianmeier/.ssh/known_hosts ] \|| rm /Users/kristianmeier/.ssh/known_hosts; ssh -i ~/.ssh/dev_node_key.rsa ec2-user@13.50.161.253
 [ ! -f /Users/kristianmeier/.ssh/known_hosts ] \|| rm /Users/kristianmeier/.ssh/known_hosts; ssh -i ~/.ssh/dev_node_key.rsa ec2-user@13.48.144.207
 
+# Linux 2023 Install Node
+curl -o- https://raw.githubusercontent.com/nvm-sh/nvm/v0.39.5/install.sh | bash
+. ~/.nvm/nvm.sh
+nvm install --lts
 
 # user_data_log
 sudo cat /var/log/cloud-init-output.log

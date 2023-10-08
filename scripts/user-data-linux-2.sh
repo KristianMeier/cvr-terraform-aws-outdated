@@ -8,6 +8,9 @@ chmod -R 777 .
 git clone https://github.com/KristianMeier/krme-cvr-terraform-aws.git .
 cd project
 
+# copy terraform.png to bucket
+aws s3 cp /home/ec2-user/repo/project/frontend/public/terraform.png s3://krille-unikt-navn-hihi/terraform.png
+
 # Install Docker
 sudo amazon-linux-extras install docker -y
 sudo service docker start
@@ -21,6 +24,7 @@ sudo ln -s /usr/local/bin/docker-compose /usr/bin/docker-compose
 
 # Save log file
 sudo cat /var/log/cloud-init-output.log | aws s3 cp - s3://krille-unikt-navn-hihi/log_$(date +%Y%m%d_%H%M%S).txt
+
 
 # Run Docker Compose
 sudo ENV=prod docker-compose up

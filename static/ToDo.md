@@ -1,6 +1,6 @@
-– Migrate all code
-– Set it userdata, that terraform.png is copied to s3
+# Skal fixes
 
+- Migrate the code that's commented out (after cert is validated)
 - Naming (spørg chat GPT)
 - PR fra Chat GPT
 - Få autobalncer til at håndterer app.kkm-terraform.com
