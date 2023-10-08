@@ -157,32 +157,6 @@ resource "aws_acm_certificate" "cert" {
   }
 }
 
-# locals {
-#   dvo = aws_acm_certificate.cert.domain_validation_options
-# }
-
-# resource "aws_route53_record" "cert_validation" {
-#   for_each = { for idx, option in local.dvo : tostring(idx) => option.resource_record_name }
-
-#   name    = each.value
-#   type    = local.dvo[each.key].resource_record_type
-#   zone_id = aws_route53_zone.kkm_zone.zone_id
-#   records = [local.dvo[each.key].resource_record_value]
-#   ttl     = 60
-
-#   depends_on = [aws_acm_certificate.cert]
-# }
-
-resource "aws_route53_record" "cert_validation" {
-  for_each   = { for dvo in aws_acm_certificate.cert.domain_validation_options : dvo.resource_record_name => dvo }
-  name       = each.value.resource_record_name
-  type       = each.value.resource_record_type
-  zone_id    = aws_route53_zone.kkm_zone.zone_id
-  records    = [each.value.resource_record_value]
-  ttl        = 60
-  depends_on = [aws_acm_certificate.cert]
-}
-
 resource "aws_route53_record" "kkm_root_A_record" {
   zone_id = aws_route53_zone.kkm_zone.zone_id
   name    = "kkm-terraform.com"
@@ -208,10 +182,17 @@ resource "aws_route53_record" "kkm_www_A_record" {
 }
 
 resource "aws_acm_certificate_validation" "cert_validation" {
-  certificate_arn         = aws_acm_certificate.cert.arn
-  validation_record_fqdns = [for r in values(aws_route53_record.cert_validation) : r.fqdn]
-  depends_on              = [aws_route53_record.cert_validation]
+  certificate_arn = aws_acm_certificate.cert.arn
+  validation_record_fqdns = [
+    aws_route53_record.cert_validation_1.fqdn,
+    aws_route53_record.cert_validation_2.fqdn
+  ]
+  depends_on = [
+    aws_route53_record.cert_validation_1,
+    aws_route53_record.cert_validation_2
+  ]
 }
+
 
 resource "aws_lb" "alb" {
   name                       = "dev-alb"
@@ -221,19 +202,6 @@ resource "aws_lb" "alb" {
   enable_deletion_protection = false
   subnets                    = [aws_subnet.mtc_public_subnet.id, aws_subnet.mtc_public_subnet_2.id]
   enable_http2               = true
-}
-
-resource "aws_lb_listener" "https_listener_443" {
-  load_balancer_arn = aws_lb.alb.arn
-  port              = "443"
-  protocol          = "HTTPS"
-  ssl_policy        = "ELBSecurityPolicy-2016-08"
-  certificate_arn   = aws_acm_certificate_validation.cert_validation.certificate_arn
-
-  default_action {
-    type             = "forward"
-    target_group_arn = aws_lb_target_group.front_end.arn
-  }
 }
 
 resource "aws_lb_listener" "http_to_https_redirect" {
@@ -248,6 +216,50 @@ resource "aws_lb_listener" "http_to_https_redirect" {
       protocol    = "HTTPS"
       status_code = "HTTP_301"
     }
+  }
+}
+
+resource "aws_route53_record" "cert_validation_1" {
+  zone_id    = aws_route53_zone.kkm_zone.zone_id
+  name       = tolist(aws_acm_certificate.cert.domain_validation_options)[0].resource_record_name
+  type       = tolist(aws_acm_certificate.cert.domain_validation_options)[0].resource_record_type
+  records    = [tolist(aws_acm_certificate.cert.domain_validation_options)[0].resource_record_value]
+  ttl        = 60
+  depends_on = [aws_acm_certificate.cert]
+}
+
+resource "aws_route53_record" "cert_validation_2" {
+  zone_id    = aws_route53_zone.kkm_zone.zone_id
+  name       = tolist(aws_acm_certificate.cert.domain_validation_options)[1].resource_record_name
+  type       = tolist(aws_acm_certificate.cert.domain_validation_options)[1].resource_record_type
+  records    = [tolist(aws_acm_certificate.cert.domain_validation_options)[1].resource_record_value]
+  ttl        = 60
+  depends_on = [aws_acm_certificate.cert]
+}
+
+resource "aws_lb_listener" "backend_listener_4000" {
+  load_balancer_arn = aws_lb.alb.arn
+  port              = "4000"
+  protocol          = "HTTPS"
+  ssl_policy        = "ELBSecurityPolicy-2016-08"
+  certificate_arn   = aws_acm_certificate_validation.cert_validation.certificate_arn
+
+  default_action {
+    type             = "forward"
+    target_group_arn = aws_lb_target_group.backend.arn
+  }
+}
+
+resource "aws_lb_listener" "https_listener_443" {
+  load_balancer_arn = aws_lb.alb.arn
+  port              = "443"
+  protocol          = "HTTPS"
+  ssl_policy        = "ELBSecurityPolicy-2016-08"
+  certificate_arn   = aws_acm_certificate_validation.cert_validation.certificate_arn
+
+  default_action {
+    type             = "forward"
+    target_group_arn = aws_lb_target_group.front_end.arn
   }
 }
 
@@ -275,15 +287,4 @@ resource "aws_lb_target_group_attachment" "attach_ec2_backend" {
   target_id        = aws_instance.dev_node.id
 }
 
-resource "aws_lb_listener" "backend_listener_4000" {
-  load_balancer_arn = aws_lb.alb.arn
-  port              = "4000"
-  protocol          = "HTTPS"
-  ssl_policy        = "ELBSecurityPolicy-2016-08"
-  certificate_arn   = aws_acm_certificate_validation.cert_validation.certificate_arn
 
-  default_action {
-    type             = "forward"
-    target_group_arn = aws_lb_target_group.backend.arn
-  }
-}
