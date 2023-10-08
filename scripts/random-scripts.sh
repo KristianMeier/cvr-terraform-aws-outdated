@@ -1,6 +1,12 @@
 # Upload file
 scp -i path/to/your/private/key.pem path/to/your/local/file user@public-dns-name:/path/to/destination/directory
 
+# Procedure
+# Run validate and plan in vscode
+# Make new branch. Push code in vs code
+# Merge PR in git
+# Press apply in terraform cloud
+
 # Create RSA key
 ssh-keygen -t rsa -f ~/.ssh/dev_node_key.rsa
 
