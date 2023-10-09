@@ -6,7 +6,7 @@ resource "aws_launch_template" "dev_node_lt" {
 
   vpc_security_group_ids = [aws_security_group.mtc_sg.id]
 
-  user_data = base64encode(file("scripts/user-data-linux-2.sh"))
+  user_data = base64encode(local.user_data_script)
 
   iam_instance_profile {
     name = aws_iam_instance_profile.ec2_access_profile.name
@@ -22,7 +22,7 @@ resource "aws_launch_template" "dev_node_lt" {
   tag_specifications {
     resource_type = "instance"
     tags = {
-      Name = "dev-node"
+      Name = "dev-node-asg"
     }
   }
 }
@@ -34,9 +34,9 @@ resource "aws_autoscaling_group" "dev_node_asg" {
     version = "$Latest"
   }
 
-  desired_capacity    = 1
-  min_size            = 1
-  max_size            = 2
+  desired_capacity    = 0
+  min_size            = 0
+  max_size            = 1
   vpc_zone_identifier = [aws_subnet.mtc_public_subnet.id, aws_subnet.mtc_public_subnet_2.id]
   target_group_arns   = [aws_lb_target_group.front_end.arn]
   health_check_type   = "EC2"

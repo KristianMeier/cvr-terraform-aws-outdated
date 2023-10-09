@@ -12,9 +12,6 @@ resource "aws_dynamodb_table" "my_table" {
 
 resource "aws_s3_bucket" "my_bucket" {
   bucket = "krille-unikt-navn-hihi"
-
-  # User Data writes a log to this bucket
-  depends_on = [aws_instance.dev_node]
 }
 
 resource "aws_s3_bucket_server_side_encryption_configuration" "my_bucket_sse" {

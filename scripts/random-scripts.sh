@@ -78,3 +78,12 @@ aws s3 cp s3://krille-unikt-navn-hihi/id_rsa /home/ec2-user/.ssh/id_rsa
 aws s3 cp s3://krille-unikt-navn-hihi/id_rsa.pub /home/ec2-user/.ssh/id_rsa.pub
 sudo chmod 600 /home/ec2-user/.ssh/id_rsa
 GIT_SSH_COMMAND="ssh -o StrictHostKeyChecking=no" git clone git@github.com:KristianMeier/cvr-for-aws-september-static-private.git .
+
+# Nedenstående virker ikke, men køres for at logge. Det virker når commands kører manuelt og sequentielt.
+# aws s3 cp s3://krille-unikt-navn-hihi/id_rsa /home/ec2-user/.ssh/id_rsa
+# aws s3 cp s3://krille-unikt-navn-hihi/id_rsa.pub /home/ec2-user/.ssh/id_rsa.pub
+# sudo chmod 600 /home/ec2-user/.ssh/id_rsa
+# cd /home/ec2-user
+# sudo mkdir repo_ssh
+# cd repo_ssh
+# sudo GIT_SSH_COMMAND="ssh -o StrictHostKeyChecking=no" git clone git@github.com:KristianMeier/cvr-for-aws-september-static-private.git .

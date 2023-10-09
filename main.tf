@@ -124,8 +124,9 @@ resource "aws_instance" "dev_node" {
   key_name               = aws_key_pair.dev_key_pair.key_name
   vpc_security_group_ids = [aws_security_group.mtc_sg.id]
   subnet_id              = aws_subnet.mtc_public_subnet.id
-  user_data              = file("scripts/user-data-linux-2.sh")
-  iam_instance_profile   = aws_iam_instance_profile.ec2_access_profile.name
+  user_data              = base64encode(local.user_data_script)
+  # user_data            = file("scripts/user-data-linux-2.sh")
+  iam_instance_profile = aws_iam_instance_profile.ec2_access_profile.name
 
   root_block_device {
     volume_size = 10
@@ -145,9 +146,7 @@ resource "aws_route53_zone" "kkm_zone" {
 }
 
 resource "aws_acm_certificate" "cert" {
-  domain_name = "kkm-terraform.com"
-  # This needs to be DNS. Otherwise terraform state show aws_acm_certificate.cert.domain_validation_options
-  # aws_acm_certificate.cert.domain_validation_options is empty with EMAIL and the 2 route53 records are not created.
+  domain_name               = "kkm-terraform.com"
   validation_method         = "DNS"
   subject_alternative_names = ["www.kkm-terraform.com"]
 
@@ -183,13 +182,7 @@ resource "aws_route53_record" "kkm_www_A_record" {
     evaluate_target_health = true
   }
 }
-#################
-### IMPORTANT
-### 1. Update DNS records under Route 53 > Registered domains > Actions > Edit Name Servers
-### 2. Wait until the certificate is issued
-### 3. The code beneath can run only after the certificate is issued
-### INFO: aws_acm_certificate_validation, 2 X aws_lb_listener and the ASG stuff can't run before the certificate is issued
-#################
+
 resource "aws_acm_certificate_validation" "cert_validation" {
   certificate_arn = aws_acm_certificate.cert.arn
   validation_record_fqdns = [
