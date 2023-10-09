@@ -25,7 +25,6 @@ sudo ln -s /usr/local/bin/docker-compose /usr/bin/docker-compose
 # Save log file
 sudo cat /var/log/cloud-init-output.log | aws s3 cp - s3://krille-unikt-navn-hihi/log_$(date +%Y%m%d_%H%M%S).txt
 
-
 # Run Docker Compose
 sudo ENV=prod docker-compose up
 
