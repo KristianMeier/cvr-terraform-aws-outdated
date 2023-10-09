@@ -225,12 +225,12 @@ resource "aws_acm_certificate_validation" "cert_validation" {
   validation_record_fqdns = [
     aws_route53_record.cert_validation_1.fqdn,
     aws_route53_record.cert_validation_2.fqdn,
-    aws_route53_record.cert_validation_3.fqdn # <- Include the new FQDN here
+    aws_route53_record.cert_validation_3.fqdn 
   ]
   depends_on = [
     aws_route53_record.cert_validation_1,
     aws_route53_record.cert_validation_2,
-    aws_route53_record.cert_validation_3 # <- Include the new record dependency here
+    aws_route53_record.cert_validation_3 
   ]
 }
 
