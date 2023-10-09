@@ -148,7 +148,7 @@ resource "aws_route53_zone" "kkm_zone" {
 resource "aws_acm_certificate" "cert" {
   domain_name               = "kkm-terraform.com"
   validation_method         = "DNS"
-  subject_alternative_names = ["www.kkm-terraform.com"]
+  subject_alternative_names = ["www.kkm-terraform.com", "info.kkm-terraform.com"]
 
   tags = {
     Name = "kkm-terraform-cert"
@@ -195,18 +195,6 @@ resource "aws_route53_record" "kkm_info_A_record" {
   }
 }
 
-resource "aws_acm_certificate_validation" "cert_validation" {
-  certificate_arn = aws_acm_certificate.cert.arn
-  validation_record_fqdns = [
-    aws_route53_record.cert_validation_1.fqdn,
-    aws_route53_record.cert_validation_2.fqdn
-  ]
-  depends_on = [
-    aws_route53_record.cert_validation_1,
-    aws_route53_record.cert_validation_2
-  ]
-}
-
 resource "aws_lb" "alb" {
   name                       = "dev-alb"
   internal                   = false
@@ -232,6 +220,20 @@ resource "aws_lb_listener" "http_to_https_redirect" {
   }
 }
 
+resource "aws_acm_certificate_validation" "cert_validation" {
+  certificate_arn = aws_acm_certificate.cert.arn
+  validation_record_fqdns = [
+    aws_route53_record.cert_validation_1.fqdn,
+    aws_route53_record.cert_validation_2.fqdn,
+    aws_route53_record.cert_validation_3.fqdn # <- Include the new FQDN here
+  ]
+  depends_on = [
+    aws_route53_record.cert_validation_1,
+    aws_route53_record.cert_validation_2,
+    aws_route53_record.cert_validation_3 # <- Include the new record dependency here
+  ]
+}
+
 resource "aws_route53_record" "cert_validation_1" {
   zone_id    = aws_route53_zone.kkm_zone.zone_id
   name       = local.dvo[0].resource_record_name
@@ -246,6 +248,15 @@ resource "aws_route53_record" "cert_validation_2" {
   name       = local.dvo[1].resource_record_name
   type       = local.dvo[1].resource_record_type
   records    = [local.dvo[1].resource_record_value]
+  ttl        = 60
+  depends_on = [aws_acm_certificate.cert]
+}
+
+resource "aws_route53_record" "cert_validation_3" {
+  zone_id    = aws_route53_zone.kkm_zone.zone_id
+  name       = local.dvo[2].resource_record_name 
+  type       = local.dvo[2].resource_record_type
+  records    = [local.dvo[2].resource_record_value]
   ttl        = 60
   depends_on = [aws_acm_certificate.cert]
 }
@@ -299,7 +310,3 @@ resource "aws_lb_target_group_attachment" "attach_ec2_backend" {
   target_group_arn = aws_lb_target_group.backend.arn
   target_id        = aws_instance.dev_node.id
 }
-
-
-
-
