@@ -9,7 +9,7 @@ locals {
     yum install -y httpd
     systemctl start httpd
     systemctl enable httpd
-    echo "<h1>Mit API Endpoint: ${local.lambda_endpoint}</h1>" > /var/www/html/index.html
+    echo "<h1>Krilles Lambda Endpoint: <a href="${local.lambda_endpoint}">Link</a></h1>" > /var/www/html/index.html
   EOT
 
   user_data_script = <<-EOT

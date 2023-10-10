@@ -225,12 +225,12 @@ resource "aws_acm_certificate_validation" "cert_validation" {
   validation_record_fqdns = [
     aws_route53_record.cert_validation_1.fqdn,
     aws_route53_record.cert_validation_2.fqdn,
-    aws_route53_record.cert_validation_3.fqdn 
+    aws_route53_record.cert_validation_3.fqdn
   ]
   depends_on = [
     aws_route53_record.cert_validation_1,
     aws_route53_record.cert_validation_2,
-    aws_route53_record.cert_validation_3 
+    aws_route53_record.cert_validation_3
   ]
 }
 
@@ -254,7 +254,7 @@ resource "aws_route53_record" "cert_validation_2" {
 
 resource "aws_route53_record" "cert_validation_3" {
   zone_id    = aws_route53_zone.kkm_zone.zone_id
-  name       = local.dvo[2].resource_record_name 
+  name       = local.dvo[2].resource_record_name
   type       = local.dvo[2].resource_record_type
   records    = [local.dvo[2].resource_record_value]
   ttl        = 60
@@ -310,3 +310,137 @@ resource "aws_lb_target_group_attachment" "attach_ec2_backend" {
   target_group_arn = aws_lb_target_group.backend.arn
   target_id        = aws_instance.dev_node.id
 }
+
+resource "aws_launch_template" "dev_node_lt" {
+  name_prefix   = "dev-node-lt-"
+  image_id      = "ami-0d4f49135e57daf78"
+  instance_type = "t3.micro"
+  key_name      = aws_key_pair.dev_key_pair.key_name
+
+  vpc_security_group_ids = [aws_security_group.mtc_sg.id]
+
+  user_data = base64encode(local.user_data_script_test)
+
+  iam_instance_profile {
+    name = aws_iam_instance_profile.ec2_access_profile.name
+  }
+
+  block_device_mappings {
+    device_name = "/dev/sda1"
+    ebs {
+      volume_size = 10
+    }
+  }
+
+  tag_specifications {
+    resource_type = "instance"
+    tags = {
+      Name = "dev-node-asg"
+    }
+  }
+}
+
+resource "aws_autoscaling_group" "dev_node_asg" {
+  name = "dev-asg"
+  launch_template {
+    id      = aws_launch_template.dev_node_lt.id
+    version = "$Latest"
+  }
+
+  desired_capacity    = 1
+  min_size            = 1
+  max_size            = 2
+  vpc_zone_identifier = [aws_subnet.mtc_public_subnet.id, aws_subnet.mtc_public_subnet_2.id]
+  target_group_arns   = [aws_lb_target_group.info_app_tg.arn]
+  health_check_type   = "EC2"
+}
+
+resource "aws_autoscaling_policy" "dev_node_scale_up" {
+  name                   = "scale-up"
+  scaling_adjustment     = 1
+  adjustment_type        = "ChangeInCapacity"
+  cooldown               = 300
+  autoscaling_group_name = aws_autoscaling_group.dev_node_asg.name
+}
+
+resource "aws_cloudwatch_metric_alarm" "cpu_high" {
+  alarm_name          = "cpu-usage-high"
+  comparison_operator = "GreaterThanThreshold"
+  evaluation_periods  = "2"
+  metric_name         = "CPUUtilization"
+  namespace           = "AWS/EC2"
+  period              = "300"
+  statistic           = "Average"
+  threshold           = "70"
+  alarm_description   = "This metric triggers when CPU usage is above 70% for 10 minutes"
+
+  dimensions = {
+    AutoScalingGroupName = aws_autoscaling_group.dev_node_asg.name
+  }
+
+  alarm_actions = [aws_autoscaling_policy.dev_node_scale_up.arn]
+}
+
+resource "aws_autoscaling_policy" "dev_node_scale_down" {
+  name                   = "scale-down"
+  scaling_adjustment     = -1
+  adjustment_type        = "ChangeInCapacity"
+  cooldown               = 300
+  autoscaling_group_name = aws_autoscaling_group.dev_node_asg.name
+}
+
+resource "aws_cloudwatch_metric_alarm" "cpu_low" {
+  alarm_name          = "cpu-usage-low"
+  comparison_operator = "LessThanThreshold"
+  evaluation_periods  = "2"
+  metric_name         = "CPUUtilization"
+  namespace           = "AWS/EC2"
+  period              = "300"
+  statistic           = "Average"
+  threshold           = "40"
+  alarm_description   = "This metric triggers when CPU usage is below 40% for 10 minutes"
+
+  dimensions = {
+    AutoScalingGroupName = aws_autoscaling_group.dev_node_asg.name
+  }
+
+  alarm_actions = [aws_autoscaling_policy.dev_node_scale_down.arn]
+}
+
+resource "aws_lb_target_group" "info_app_tg" {
+  name     = "info-app-tg"
+  port     = 80
+  protocol = "HTTP"
+  vpc_id   = aws_vpc.mtc_vpc.id
+}
+
+resource "aws_lb_listener_rule" "tennis_app_rule" {
+  listener_arn = aws_lb_listener.https_listener_443.arn
+
+  action {
+    type             = "forward"
+    target_group_arn = aws_lb_target_group.front_end.arn
+  }
+
+  condition {
+    host_header {
+      values = ["kkm-terraform.com", "www.kkm-terraform.com"]
+    }
+  }
+}
+
+resource "aws_lb_listener_rule" "info_app_rule" {
+  listener_arn = aws_lb_listener.https_listener_443.arn
+
+  action {
+    type             = "forward"
+    target_group_arn = aws_lb_target_group.info_app_tg.arn
+  }
+
+  condition {
+    host_header {
+      values = ["info.kkm-terraform.com"]
+    }
+  }
+}
+

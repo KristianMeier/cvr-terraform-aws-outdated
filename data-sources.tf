@@ -47,7 +47,6 @@ data "aws_iam_policy_document" "s3_bucket_policy" {
   }
 }
 
-
 data "aws_iam_policy_document" "vpc_flow_logs_policy" {
   statement {
     actions = ["sts:AssumeRole"]
