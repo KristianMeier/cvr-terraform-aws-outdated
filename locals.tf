@@ -14,18 +14,19 @@ locals {
 
   user_data_script = <<-EOT
     #!/bin/bash
+    # These 4 lines is just if it's provisioned via Terraform
     echo "export CLOUDFRONT_ENDPOINT=${local.cloudfront_endpoint}" >> /etc/profile.d/env.sh
     echo "export LAMBDA_ENDPOINT=${local.lambda_endpoint}" >> /etc/profile.d/env.sh
     chmod +x /etc/profile.d/env.sh
     source /etc/profile.d/env.sh
+    # These 4 lines is just if it's provisioned via Terraform
     sudo yum update -y
     sudo yum install git -y
     cd /home/ec2-user
     sudo mkdir repo && cd repo
     chmod -R 777 .
     git clone https://github.com/KristianMeier/krme-cvr-terraform-aws.git .
-    cd project
-    aws s3 cp /home/ec2-user/repo/project/frontend/public/terraform.png s3://krille-unikt-navn-hihi/terraform.png
+    aws s3 cp /home/ec2-user/repo/frontend/public/terraform.png s3://krille-unikt-navn-hihi/terraform.png
     # Install Docker
     sudo amazon-linux-extras install docker -y
     sudo service docker start

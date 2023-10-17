@@ -1,3 +1,7 @@
+#
+# How to run app locally
+LAMBDA_ENDPOINT=https://1emnh0zee1.execute-api.eu-north-1.amazonaws.com/test/ CLOUDFRONT_ENDPOINT=https://dkxdco2sxpp8z.cloudfront.net/ docker-compose up
+LAMBDA_ENDPOINT=https://1emnh0zee1.execute-api.eu-north-1.amazonaws.com/test/ CLOUDFRONT_ENDPOINT=https://dkxdco2sxpp8z.cloudfront.net/ docker-compose up
 # Upload file
 scp -i path/to/your/private/key.pem path/to/your/local/file user@public-dns-name:/path/to/destination/directory
 
@@ -39,7 +43,7 @@ python3 -m venv /Users/kristianmeier/Documents/app/krme-cvr-terraform-aws/script
 terraform taint aws_instance.dev_node && terraform apply -auto-approve
 
 # composer-up
-cd /Users/kristianmeier/Documents/app/krme-cvr-terraform-aws/project && CLOUDFRONT_ENDPOINT=https://dkxdco2sxpp8z.cloudfront.net/ LAMBDA_ENDPOINT=https://1emnh0zee1.execute-api.eu-north-1.amazonaws.com/test/ docker-compose up
+cd /Users/kristianmeier/Documents/app/krme-cvr-terraform-aws && CLOUDFRONT_ENDPOINT=https://dkxdco2sxpp8z.cloudfront.net/ LAMBDA_ENDPOINT=https://1emnh0zee1.execute-api.eu-north-1.amazonaws.com/test/ docker-compose up
 
 # ssh_into_aws_linux
 DEV_IP=$(terraform output dev_ip | tr -d '"') \
@@ -90,3 +94,4 @@ GIT_SSH_COMMAND="ssh -o StrictHostKeyChecking=no" git clone git@github.com:Krist
 # sudo mkdir repo_ssh
 # cd repo_ssh
 # sudo GIT_SSH_COMMAND="ssh -o StrictHostKeyChecking=no" git clone git@github.com:KristianMeier/cvr-for-aws-september-static-private.git .
+

@@ -8,11 +8,10 @@ sudo yum install git -y
 cd /home/ec2-user
 sudo mkdir repo && cd repo
 chmod -R 777 .
-git clone https://github.com/KristianMeier/krme-cvr-terraform-aws.git .
-cd project
+git clone https://github.com/KristianMeier/cvr-dockerized.git .
 
 # copy terraform.png to bucket
-aws s3 cp /home/ec2-user/repo/project/frontend/public/terraform.png s3://krille-unikt-navn-hihi/terraform.png
+aws s3 cp /home/ec2-user/repo/frontend/public/terraform.png s3://krille-unikt-navn-hihi/terraform.png
 
 # Install Docker
 sudo amazon-linux-extras install docker -y
