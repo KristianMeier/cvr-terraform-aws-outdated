@@ -125,7 +125,6 @@ resource "aws_instance" "dev_node" {
   vpc_security_group_ids = [aws_security_group.mtc_sg.id]
   subnet_id              = aws_subnet.mtc_public_subnet.id
   user_data              = base64encode(local.user_data_script)
-  # user_data            = file("scripts/user-data-linux-2.sh")
   iam_instance_profile = aws_iam_instance_profile.ec2_access_profile.name
 
   root_block_device {
