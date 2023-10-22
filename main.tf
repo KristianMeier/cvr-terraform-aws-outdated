@@ -145,7 +145,7 @@ resource "aws_instance" "dev_node_exp" {
   key_name               = aws_key_pair.dev_key_pair.key_name
   vpc_security_group_ids = [aws_security_group.mtc_sg.id]
   subnet_id              = aws_subnet.mtc_public_subnet.id
-  user_data              = base64encode(local.user_data_script_test)
+  user_data              = base64encode(local.user_data_script_exp)
   iam_instance_profile   = aws_iam_instance_profile.ec2_access_profile.name
 
   tags = {
@@ -375,8 +375,8 @@ resource "aws_autoscaling_group" "dev_node_asg" {
     version = "$Latest"
   }
 
-  desired_capacity    = 1
-  min_size            = 1
+  desired_capacity    = 0
+  min_size            = 0
   max_size            = 2
   vpc_zone_identifier = [aws_subnet.mtc_public_subnet.id, aws_subnet.mtc_public_subnet_2.id]
   target_group_arns   = [aws_lb_target_group.info_app_tg.arn]
