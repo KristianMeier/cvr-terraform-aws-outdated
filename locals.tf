@@ -46,7 +46,7 @@ locals {
     sudo yum install git -y
     cd /home/ec2-user
     sudo mkdir repo && cd repo
-    chmod -R 777 .
+    sudo chmod -R 777 .
     git clone https://github.com/KristianMeier/expense.nu.git .
     # Install Docker
     sudo amazon-linux-extras install docker -y
