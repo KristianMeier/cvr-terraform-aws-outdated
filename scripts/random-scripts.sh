@@ -1,4 +1,3 @@
-#
 # How to run app locally
 LAMBDA_ENDPOINT=https://1emnh0zee1.execute-api.eu-north-1.amazonaws.com/test/ CLOUDFRONT_ENDPOINT=https://dkxdco2sxpp8z.cloudfront.net/ docker-compose up
 LAMBDA_ENDPOINT=https://1emnh0zee1.execute-api.eu-north-1.amazonaws.com/test/ CLOUDFRONT_ENDPOINT=https://dkxdco2sxpp8z.cloudfront.net/ docker-compose up
@@ -49,7 +48,7 @@ cd /Users/kristianmeier/Documents/app/cvr-terraform-aws && CLOUDFRONT_ENDPOINT=h
 DEV_IP=$(terraform output dev_ip | tr -d '"') \
 ssh -i ~/.ssh/mtckey ec2-user@$DEV_IP
 
-[ ! -f /Users/kristianmeier/.ssh/known_hosts ] \|| rm /Users/kristianmeier/.ssh/known_hosts; ssh -i ~/.ssh/dev_node_key.rsa ec2-user@13.50.161.253
+[ ! -f /Users/kristianmeier/.ssh/known_hosts ] \|| rm /Users/kristianmeier/.ssh/known_hosts; ssh -i ~/.ssh/dev_node_key.rsa ec2-user@51.20.30.253
 [ ! -f /Users/kristianmeier/.ssh/known_hosts ] \|| rm /Users/kristianmeier/.ssh/known_hosts; ssh -i ~/.ssh/dev_node_key.rsa ec2-user@13.48.144.207
 
 # Linux 2023 Install Node
