@@ -139,28 +139,28 @@ resource "aws_instance" "dev_node" {
 ###################
 ### Expenses.nu
 
-resource "aws_instance" "dev_node_exp" {
-  ami                    = "ami-0d4f49135e57daf78"
-  instance_type          = "t3.micro"
-  key_name               = aws_key_pair.dev_key_pair.key_name
-  vpc_security_group_ids = [aws_security_group.mtc_sg.id]
-  subnet_id              = aws_subnet.mtc_public_subnet.id
-  user_data              = base64encode(local.user_data_script_exp)
-  iam_instance_profile   = aws_iam_instance_profile.ec2_access_profile.name
+# resource "aws_instance" "dev_node_exp" {
+#   ami                    = "ami-0d4f49135e57daf78"
+#   instance_type          = "t3.micro"
+#   key_name               = aws_key_pair.dev_key_pair.key_name
+#   vpc_security_group_ids = [aws_security_group.mtc_sg.id]
+#   subnet_id              = aws_subnet.mtc_public_subnet.id
+#   user_data              = base64encode(local.user_data_script_exp)
+#   iam_instance_profile   = aws_iam_instance_profile.ec2_access_profile.name
 
-  tags = {
-    Name = "dev-node-exp"
-  }
-}
+#   tags = {
+#     Name = "dev-node-exp"
+#   }
+# }
 
-resource "aws_eip" "dev_node_exp_eip" {
-  instance = aws_instance.dev_node_exp.id
-  domain   = "vpc"
-}
+# resource "aws_eip" "dev_node_exp_eip" {
+#   instance = aws_instance.dev_node_exp.id
+#   domain   = "vpc"
+# }
 
-output "dev_node_exp_public_ip" {
-  value = aws_eip.dev_node_exp_eip.public_ip
-}
+# output "dev_node_exp_public_ip" {
+#   value = aws_eip.dev_node_exp_eip.public_ip
+# }
 
 ### Expenses.nu ends
 ###################
