@@ -263,11 +263,17 @@ resource "aws_lb_target_group" "backend" {
 
 resource "aws_launch_template" "dev_node_lt" {
   name_prefix            = "dev-node-lt-"
-  image_id               = "ami-0d4f49135e57daf78"
   instance_type          = "t3.micro"
   key_name               = aws_key_pair.dev_key_pair.key_name
   vpc_security_group_ids = [aws_security_group.mtc_sg.id]
-  user_data              = base64encode(local.user_data_script_test)
+
+  # With standard AMI and langhty user_data
+  image_id  = "ami-0d4f49135e57daf78"
+  user_data = base64encode(local.user_data_script)
+
+  # With custom AMI and short user_data
+  # image_id               = data.aws_ami.kkm_docker_ami.id
+  # user_data              = base64encode(local.user_data_for_kkm_docker_ami   
 
   iam_instance_profile {
     name = aws_iam_instance_profile.ec2_access_profile.name

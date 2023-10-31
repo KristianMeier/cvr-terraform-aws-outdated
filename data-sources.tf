@@ -2,7 +2,7 @@ data "aws_ami" "kkm_docker_ami" {
   owners = ["self"]
 
   filter {
-    name   = "image-id"
+    name   = "kkm_docker_ami"
     values = ["ami-08643f3d47b5e8eca"]
   }
 }
