@@ -136,35 +136,6 @@ resource "aws_instance" "dev_node" {
   }
 }
 
-###################
-### Expenses.nu
-
-# resource "aws_instance" "dev_node_exp" {
-#   ami                    = "ami-0d4f49135e57daf78"
-#   instance_type          = "t3.micro"
-#   key_name               = aws_key_pair.dev_key_pair.key_name
-#   vpc_security_group_ids = [aws_security_group.mtc_sg.id]
-#   subnet_id              = aws_subnet.mtc_public_subnet.id
-#   user_data              = base64encode(local.user_data_script_exp)
-#   iam_instance_profile   = aws_iam_instance_profile.ec2_access_profile.name
-
-#   tags = {
-#     Name = "dev-node-exp"
-#   }
-# }
-
-# resource "aws_eip" "dev_node_exp_eip" {
-#   instance = aws_instance.dev_node_exp.id
-#   domain   = "vpc"
-# }
-
-# output "dev_node_exp_public_ip" {
-#   value = aws_eip.dev_node_exp_eip.public_ip
-# }
-
-### Expenses.nu ends
-###################
-
 resource "aws_route53_zone" "kkm_zone" {
   name = "kkm-terraform.com"
 
@@ -262,6 +233,7 @@ resource "aws_acm_certificate_validation" "cert_validation" {
   ]
 }
 
+# TODO: Refactor this to a for_each loop
 resource "aws_route53_record" "cert_validation_1" {
   zone_id    = aws_route53_zone.kkm_zone.zone_id
   name       = local.dvo[0].resource_record_name
@@ -271,6 +243,7 @@ resource "aws_route53_record" "cert_validation_1" {
   depends_on = [aws_acm_certificate.cert]
 }
 
+# TODO: Refactor this to a for_each loop
 resource "aws_route53_record" "cert_validation_2" {
   zone_id    = aws_route53_zone.kkm_zone.zone_id
   name       = local.dvo[1].resource_record_name
@@ -280,6 +253,7 @@ resource "aws_route53_record" "cert_validation_2" {
   depends_on = [aws_acm_certificate.cert]
 }
 
+# TODO: Refactor this to a for_each loop
 resource "aws_route53_record" "cert_validation_3" {
   zone_id    = aws_route53_zone.kkm_zone.zone_id
   name       = local.dvo[2].resource_record_name
@@ -375,8 +349,8 @@ resource "aws_autoscaling_group" "dev_node_asg" {
     version = "$Latest"
   }
 
-  desired_capacity    = 0
-  min_size            = 0
+  desired_capacity    = 1
+  min_size            = 1
   max_size            = 2
   vpc_zone_identifier = [aws_subnet.mtc_public_subnet.id, aws_subnet.mtc_public_subnet_2.id]
   target_group_arns   = [aws_lb_target_group.info_app_tg.arn]
