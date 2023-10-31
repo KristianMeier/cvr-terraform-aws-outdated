@@ -2,27 +2,27 @@ terraform {
   required_version = ">= 0.14.0"
 
   # CLI driven 
-  # cloud {
-  #   organization = "krme-org"
-  #   workspaces {
-  #     name = "terraform-cvr"
-  #   }
-  # }
-  # required_providers {
-  #   aws = {
-  #     source = "hashicorp/aws"
-  #   }
-  # }
-
-  # VCS-driven
-  backend "remote" {
-    hostname     = "app.terraform.io"
+  cloud {
     organization = "krme-org"
-
     workspaces {
       name = "terraform-cvr"
     }
   }
+  required_providers {
+    aws = {
+      source = "hashicorp/aws"
+    }
+  }
+
+  # VCS-driven
+  # backend "remote" {
+  #   hostname     = "app.terraform.io"
+  #   organization = "krme-org"
+
+  #   workspaces {
+  #     name = "terraform-cvr"
+  #   }
+  # }
 }
 
 provider "aws" {
@@ -118,24 +118,6 @@ resource "aws_placement_group" "spread_pg" {
   strategy = "spread"
 }
 
-resource "aws_instance" "dev_node" {
-  ami                    = "ami-0d4f49135e57daf78"
-  instance_type          = "t3.micro"
-  key_name               = aws_key_pair.dev_key_pair.key_name
-  vpc_security_group_ids = [aws_security_group.mtc_sg.id]
-  subnet_id              = aws_subnet.mtc_public_subnet.id
-  user_data              = base64encode(local.user_data_script)
-  iam_instance_profile   = aws_iam_instance_profile.ec2_access_profile.name
-
-  root_block_device {
-    volume_size = 10
-  }
-
-  tags = {
-    Name = "dev-node"
-  }
-}
-
 resource "aws_route53_zone" "kkm_zone" {
   name = "kkm-terraform.com"
 
@@ -212,12 +194,10 @@ resource "aws_acm_certificate_validation" "cert_validation" {
   validation_record_fqdns = [
     aws_route53_record.cert_validation_1.fqdn,
     aws_route53_record.cert_validation_2.fqdn,
-    aws_route53_record.cert_validation_3.fqdn
   ]
   depends_on = [
     aws_route53_record.cert_validation_1,
     aws_route53_record.cert_validation_2,
-    aws_route53_record.cert_validation_3
   ]
 }
 
@@ -237,16 +217,6 @@ resource "aws_route53_record" "cert_validation_2" {
   name       = local.dvo[1].resource_record_name
   type       = local.dvo[1].resource_record_type
   records    = [local.dvo[1].resource_record_value]
-  ttl        = 60
-  depends_on = [aws_acm_certificate.cert]
-}
-
-# TODO: Refactor this to a for_each loop
-resource "aws_route53_record" "cert_validation_3" {
-  zone_id    = aws_route53_zone.kkm_zone.zone_id
-  name       = local.dvo[2].resource_record_name
-  type       = local.dvo[2].resource_record_type
-  records    = [local.dvo[2].resource_record_value]
   ttl        = 60
   depends_on = [aws_acm_certificate.cert]
 }
@@ -284,11 +254,6 @@ resource "aws_lb_target_group" "front_end" {
   vpc_id   = aws_vpc.mtc_vpc.id
 }
 
-resource "aws_lb_target_group_attachment" "attach_ec2_front_end" {
-  target_group_arn = aws_lb_target_group.front_end.arn
-  target_id        = aws_instance.dev_node.id
-}
-
 resource "aws_lb_target_group" "backend" {
   name     = "backend-tg"
   port     = 4000
@@ -296,18 +261,13 @@ resource "aws_lb_target_group" "backend" {
   vpc_id   = aws_vpc.mtc_vpc.id
 }
 
-resource "aws_lb_target_group_attachment" "attach_ec2_backend" {
-  target_group_arn = aws_lb_target_group.backend.arn
-  target_id        = aws_instance.dev_node.id
-}
-
 resource "aws_launch_template" "dev_node_lt" {
-  name_prefix   = "dev-node-lt-"
-  image_id      = "ami-0d4f49135e57daf78"
-  instance_type = "t3.micro"
-  key_name      = aws_key_pair.dev_key_pair.key_name
+  name_prefix            = "dev-node-lt-"
+  image_id               = "ami-0d4f49135e57daf78"
+  instance_type          = "t3.micro"
+  key_name               = aws_key_pair.dev_key_pair.key_name
   vpc_security_group_ids = [aws_security_group.mtc_sg.id]
-  user_data = base64encode(local.user_data_script_test)
+  user_data              = base64encode(local.user_data_script_test)
 
   iam_instance_profile {
     name = aws_iam_instance_profile.ec2_access_profile.name
@@ -329,18 +289,21 @@ resource "aws_launch_template" "dev_node_lt" {
 }
 
 resource "aws_autoscaling_group" "dev_node_asg" {
-  name = "dev-asg"
-  launch_template {
-    id      = aws_launch_template.dev_node_lt.id
-    version = "$Latest"
-  }
-
+  name                = "dev-asg"
   desired_capacity    = 1
   min_size            = 1
   max_size            = 2
   vpc_zone_identifier = [aws_subnet.mtc_public_subnet.id, aws_subnet.mtc_public_subnet_2.id]
-  target_group_arns   = [aws_lb_target_group.info_app_tg.arn]
-  health_check_type   = "EC2"
+  target_group_arns   = [aws_lb_target_group.backend.arn, aws_lb_target_group.front_end.arn]
+
+  health_check_type         = "ELB"
+  health_check_grace_period = 300
+  force_delete              = true
+
+  launch_template {
+    id      = aws_launch_template.dev_node_lt.id
+    version = "$Latest"
+  }
 }
 
 resource "aws_autoscaling_policy" "dev_node_scale_up" {

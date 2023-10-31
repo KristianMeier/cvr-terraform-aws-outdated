@@ -41,4 +41,9 @@ locals {
     sudo ENV=prod docker-compose up
   EOT
 
+    user_data_custom_ami = <<-EOT
+    #!/bin/bash
+    sudo ENV=prod docker-compose up
+  EOT
+
 }

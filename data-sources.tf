@@ -1,3 +1,12 @@
+data "aws_ami" "kkm_docker_ami" {
+  owners = ["self"]
+
+  filter {
+    name   = "image-id"
+    values = ["ami-08643f3d47b5e8eca"]
+  }
+}
+
 data "aws_iam_policy_document" "ec2_assume_role_policy" {
   statement {
     actions = ["sts:AssumeRole"]
