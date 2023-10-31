@@ -2,27 +2,27 @@ terraform {
   required_version = ">= 0.14.0"
 
   # CLI driven 
-  cloud {
-    organization = "krme-org"
-    workspaces {
-      name = "terraform-cvr"
-    }
-  }
-  required_providers {
-    aws = {
-      source = "hashicorp/aws"
-    }
-  }
-
-  # VCS-driven
-  # backend "remote" {
-  #   hostname     = "app.terraform.io"
+  # cloud {
   #   organization = "krme-org"
-
   #   workspaces {
   #     name = "terraform-cvr"
   #   }
   # }
+  # required_providers {
+  #   aws = {
+  #     source = "hashicorp/aws"
+  #   }
+  # }
+
+  # VCS-driven
+  backend "remote" {
+    hostname     = "app.terraform.io"
+    organization = "krme-org"
+
+    workspaces {
+      name = "terraform-cvr"
+    }
+  }
 }
 
 provider "aws" {
@@ -147,7 +147,7 @@ resource "aws_route53_zone" "kkm_zone" {
 resource "aws_acm_certificate" "cert" {
   domain_name               = "kkm-terraform.com"
   validation_method         = "DNS"
-  subject_alternative_names = ["www.kkm-terraform.com", "info.kkm-terraform.com"]
+  subject_alternative_names = ["www.kkm-terraform.com"]
 
   tags = {
     Name = "kkm-terraform-cert"
@@ -173,18 +173,6 @@ resource "aws_route53_record" "kkm_root_A_record" {
 resource "aws_route53_record" "kkm_www_A_record" {
   zone_id = aws_route53_zone.kkm_zone.zone_id
   name    = "www.kkm-terraform.com"
-  type    = "A"
-
-  alias {
-    name                   = aws_lb.alb.dns_name
-    zone_id                = aws_lb.alb.zone_id
-    evaluate_target_health = true
-  }
-}
-
-resource "aws_route53_record" "kkm_info_A_record" {
-  zone_id = aws_route53_zone.kkm_zone.zone_id
-  name    = "info.kkm-terraform.com"
   type    = "A"
 
   alias {
@@ -318,9 +306,7 @@ resource "aws_launch_template" "dev_node_lt" {
   image_id      = "ami-0d4f49135e57daf78"
   instance_type = "t3.micro"
   key_name      = aws_key_pair.dev_key_pair.key_name
-
   vpc_security_group_ids = [aws_security_group.mtc_sg.id]
-
   user_data = base64encode(local.user_data_script_test)
 
   iam_instance_profile {
@@ -407,42 +393,5 @@ resource "aws_cloudwatch_metric_alarm" "cpu_low" {
   }
 
   alarm_actions = [aws_autoscaling_policy.dev_node_scale_down.arn]
-}
-
-resource "aws_lb_target_group" "info_app_tg" {
-  name     = "info-app-tg"
-  port     = 80
-  protocol = "HTTP"
-  vpc_id   = aws_vpc.mtc_vpc.id
-}
-
-resource "aws_lb_listener_rule" "tennis_app_rule" {
-  listener_arn = aws_lb_listener.https_listener_443.arn
-
-  action {
-    type             = "forward"
-    target_group_arn = aws_lb_target_group.front_end.arn
-  }
-
-  condition {
-    host_header {
-      values = ["kkm-terraform.com", "www.kkm-terraform.com"]
-    }
-  }
-}
-
-resource "aws_lb_listener_rule" "info_app_rule" {
-  listener_arn = aws_lb_listener.https_listener_443.arn
-
-  action {
-    type             = "forward"
-    target_group_arn = aws_lb_target_group.info_app_tg.arn
-  }
-
-  condition {
-    host_header {
-      values = ["info.kkm-terraform.com"]
-    }
-  }
 }
 
