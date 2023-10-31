@@ -273,13 +273,6 @@ resource "aws_launch_template" "dev_node_lt" {
     name = aws_iam_instance_profile.ec2_access_profile.name
   }
 
-  block_device_mappings {
-    device_name = "/dev/sda1"
-    ebs {
-      volume_size = 10
-    }
-  }
-
   tag_specifications {
     resource_type = "instance"
     tags = {
