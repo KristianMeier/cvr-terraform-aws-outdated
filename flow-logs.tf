@@ -1,21 +1,20 @@
 resource "aws_iam_role" "vpc_flow_logs_role" {
   name               = "VPCFlowLogsRole"
-  assume_role_policy = data.aws_iam_policy_document.flow_logs_policy.json
+  assume_role_policy = data.aws_iam_policy_document.vpc_flow_logs_service_assume_role_policy.json
 }
 
-resource "aws_iam_role_policy" "vpc_flow_logs_policy" {
-  name   = "VPCFlowLogsPolicy"
+resource "aws_iam_role_policy" "vpc_flow_logs_assume_role_policy" {
+  name   = "VPC_FlowLogs_S3AccessPolicy"
   role   = aws_iam_role.vpc_flow_logs_role.id
   policy = data.aws_iam_policy_document.s3_access_policy.json
-
 }
 
-resource "aws_flow_log" "vpc_flow_log" {
+resource "aws_flow_log" "vpc_all_traffic_flow_log" {
   log_destination      = aws_s3_bucket.my_bucket.arn
   log_destination_type = "s3"
   traffic_type         = "ALL"
   vpc_id               = aws_vpc.mtc_vpc.id
 
-  # Writes to my_bucket in user_data
+  # Writes to the bucket, so must be created after
   depends_on = [aws_s3_bucket.my_bucket]
 }
