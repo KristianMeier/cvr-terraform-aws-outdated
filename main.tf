@@ -88,6 +88,11 @@ resource "aws_route_table_association" "mtc_public_assoc" {
   route_table_id = aws_route_table.mtc_public_rt.id
 }
 
+resource "aws_iam_instance_profile" "ec2_access_profile" {
+  name = "EC2S3AccessProfile"
+  role = aws_iam_role.ec2_s3_access_role.name
+}
+
 resource "aws_security_group" "mtc_sg" {
   name        = "dev_sg"
   description = "dev security group"
@@ -268,8 +273,8 @@ resource "aws_launch_template" "dev_node_lt" {
   vpc_security_group_ids = [aws_security_group.mtc_sg.id]
 
   # With standard AMI and langhty user_data
-  image_id  = "ami-0d4f49135e57daf78"
-  user_data = base64encode(local.user_data_script)
+  image_id = "ami-0d4f49135e57daf78"
+  # user_data = base64encode(local.user_data_script)
 
   # With custom AMI and short user_data
   # image_id               = data.aws_ami.kkm_docker_ami.id
