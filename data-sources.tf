@@ -40,7 +40,7 @@ data "aws_iam_policy_document" "cloudfront_s3_access_policy_doc" {
     for_each = var.s3_buckets
 
     content {
-      sid       = "Grant CloudFront Origin Access Identity OAI permission to read the bucket"
+      sid       = "Grant CloudFront Origin Access Identity OAI permission to read the bucket. ${statement.value}."
       actions   = ["s3:GetObject"]
       resources = ["arn:aws:s3:::${statement.value}/*"]
       effect    = "Allow"

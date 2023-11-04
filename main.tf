@@ -88,10 +88,15 @@ resource "aws_route_table_association" "mtc_public_assoc" {
   route_table_id = aws_route_table.mtc_public_rt.id
 }
 
-resource "aws_iam_instance_profile" "ec2_access_profile" {
-  name = "EC2S3AccessProfile"
-  role = aws_iam_role.ec2_s3_access_role.name
-}
+# resource "aws_iam_role" "ec2_s3_access_role" {
+#   name               = "EC2S3AccessRole_module"
+#   assume_role_policy = data.aws_iam_policy_document.ec2_assume_role_policy_doc.json
+# }
+
+# resource "aws_iam_instance_profile" "ec2_access_profile" {
+#   name = "EC2S3AccessProfile"
+#   role = aws_iam_role.ec2_s3_access_role.name
+# }
 
 resource "aws_security_group" "mtc_sg" {
   name        = "dev_sg"
@@ -280,9 +285,9 @@ resource "aws_launch_template" "dev_node_lt" {
   # image_id               = data.aws_ami.kkm_docker_ami.id
   # user_data              = base64encode(local.user_data_for_kkm_docker_ami   
 
-  iam_instance_profile {
-    name = aws_iam_instance_profile.ec2_access_profile.name
-  }
+  # iam_instance_profile {
+  #   name = aws_iam_instance_profile.ec2_access_profile.name
+  # }
 
   tag_specifications {
     resource_type = "instance"

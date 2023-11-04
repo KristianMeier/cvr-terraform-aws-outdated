@@ -41,43 +41,21 @@ resource "aws_s3_bucket_lifecycle_configuration" "my_bucket_lifecycle" {
   }
 }
 
-data "aws_iam_policy_document" "s3_access_policy_doc" {
-  statement {
-    actions   = ["s3:GetObject"]
-    resources = [aws_s3_bucket.my_bucket.arn]
-  }
-}
-
-resource "aws_iam_policy" "s3_access_policy" {
-  name        = "S3AccessPolicy"
+resource "aws_iam_policy" "s3_access_policy_module" {
+  name        = "S3AccessPolicy-${var.bucket_name}"
   description = "My policy that grants read access to a specific S3 bucket"
-  policy      = data.aws_iam_policy_document.s3_access_policy_doc.json
+  policy      = data.aws_iam_policy_document.s3_access_policy_doc_module.json
 }
 
-data "aws_iam_policy_document" "ec2_assume_role_policy_doc" {
-  statement {
-    actions = ["sts:AssumeRole"]
-    principals {
-      type        = "Service"
-      identifiers = ["ec2.amazonaws.com"]
-    }
-  }
-}
+# resource "aws_iam_role" "ec2_s3_access_role_module" {
+#   name               = "EC2S3AccessRole_module"
+#   assume_role_policy = data.aws_iam_policy_document.ec2_assume_role_policy_doc.json
+# }
 
-resource "aws_iam_role" "ec2_s3_access_role" {
-  name               = "EC2S3AccessRole"
-  assume_role_policy = data.aws_iam_policy_document.ec2_assume_role_policy_doc.json
-}
-
-resource "aws_iam_role_policy_attachment" "attach_s3_access_policy" {
-  policy_arn = aws_iam_policy.s3_access_policy.arn
-  role       = aws_iam_role.ec2_s3_access_role.name
-}
-
-resource "aws_iam_instance_profile" "ec2_access_profile" {
-  name = "EC2S3AccessProfile"
-  role = aws_iam_role.ec2_s3_access_role.name
-}
+# resource "aws_iam_role_policy_attachment" "attach_s3_access_policy" {
+#   policy_arn = aws_iam_policy.s3_access_policy_module.arn
+#   role       = aws_iam_role.ec2_s3_access_role_module.name
+# }
 
 resource "aws_s3_bucket_versioning" "my_bucket_versioning" {
   bucket = aws_s3_bucket.my_bucket.id
@@ -87,7 +65,7 @@ resource "aws_s3_bucket_versioning" "my_bucket_versioning" {
   }
 }
 
-# data "aws_iam_policy_document" "cloudfront_s3_access_policy_doc" {
+# data "aws_iam_policy_document" "cloudfront_s3_access_policy_doc_module" {
 #   statement {
 #     actions   = ["s3:GetObject"]
 #     resources = [aws_s3_bucket.my_bucket.arn]
@@ -100,7 +78,7 @@ resource "aws_s3_bucket_versioning" "my_bucket_versioning" {
 
 # resource "aws_s3_bucket_policy" "my_bucket_policy" {
 #   bucket = aws_s3_bucket.my_bucket.id
-#   policy = data.aws_iam_policy_document.cloudfront_s3_access_policy_doc.json
+#   policy = data.aws_iam_policy_document.cloudfront_s3_access_policy_doc_module.json
 # }
 
 # resource "aws_cloudfront_origin_access_identity" "oai" {

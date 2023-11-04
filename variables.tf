@@ -13,6 +13,6 @@ variable "notification_email" {
 variable "s3_buckets" {
   description = "A list of S3 bucket names"
   type        = list(string)
-  default     = ["kkm-terraform-cloudfront-bucket", "kkm-terraform-vpc-flow-logs-bucket"]
+  default     = ["cloudfront_bucket", "logs"]
 }
 
