@@ -1,3 +1,7 @@
+# Terraform Block: Defines the required Terraform version and backend configuration where the state files will be stored.
+
+# Provider Block: Specifies the provider(s) (e.g., AWS, Azure, Google Cloud) along with any configuration details such as version, region, and credentials.
+
 terraform {
   required_version = ">= 0.14.0"
 
@@ -28,6 +32,21 @@ terraform {
 provider "aws" {
   region = "eu-north-1"
 }
+
+module "api_gateway" {
+  source = "./networking/api_gateway"
+}
+
+module "cloudfront" {
+  source = "./storage/s3"
+}
+
+module "lambda" {
+  source = "./compute/lambda"
+}
+
+
+## Der skal ikke være mere i main
 
 resource "aws_vpc" "mtc_vpc" {
   cidr_block           = "10.123.0.0/16"
@@ -87,16 +106,6 @@ resource "aws_route_table_association" "mtc_public_assoc" {
   subnet_id      = aws_subnet.mtc_public_subnet.id
   route_table_id = aws_route_table.mtc_public_rt.id
 }
-
-# resource "aws_iam_role" "ec2_s3_access_role" {
-#   name               = "EC2S3AccessRole_module"
-#   assume_role_policy = data.aws_iam_policy_document.ec2_assume_role_policy_doc.json
-# }
-
-# resource "aws_iam_instance_profile" "ec2_access_profile" {
-#   name = "EC2S3AccessProfile"
-#   role = aws_iam_role.ec2_s3_access_role.name
-# }
 
 resource "aws_security_group" "mtc_sg" {
   name        = "dev_sg"
@@ -272,22 +281,11 @@ resource "aws_lb_target_group" "backend" {
 }
 
 resource "aws_launch_template" "dev_node_lt" {
+  image_id               = "ami-0d4f49135e57daf78"
   name_prefix            = "dev-node-lt-"
   instance_type          = "t3.micro"
   key_name               = aws_key_pair.dev_key_pair.key_name
   vpc_security_group_ids = [aws_security_group.mtc_sg.id]
-
-  # With standard AMI and langhty user_data
-  image_id = "ami-0d4f49135e57daf78"
-  # user_data = base64encode(local.user_data_script)
-
-  # With custom AMI and short user_data
-  # image_id               = data.aws_ami.kkm_docker_ami.id
-  # user_data              = base64encode(local.user_data_for_kkm_docker_ami   
-
-  # iam_instance_profile {
-  #   name = aws_iam_instance_profile.ec2_access_profile.name
-  # }
 
   tag_specifications {
     resource_type = "instance"

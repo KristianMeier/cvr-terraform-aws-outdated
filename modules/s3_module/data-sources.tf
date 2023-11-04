@@ -14,13 +14,19 @@ data "aws_iam_policy_document" "s3_access_policy_doc_module" {
   }
 }
 
-data "aws_iam_policy_document" "ec2_assume_role_policy_doc" {
-  statement {
-    actions = ["sts:AssumeRole"]
+data "aws_iam_policy_document" "cloudfront_s3_access_policy_doc_module" {
+  count = var.create_cloudfront ? 1 : 0
 
+  statement {
+    actions   = ["s3:GetObject"]
+    resources = ["${aws_s3_bucket.my_bucket.arn}/*"]
     principals {
-      type        = "Service"
-      identifiers = ["ec2.amazonaws.com"]
+      type        = "AWS"
+      identifiers = [aws_cloudfront_origin_access_identity.oai[0].iam_arn]
     }
   }
 }
+
+
+
+

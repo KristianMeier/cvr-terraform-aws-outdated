@@ -1,23 +1,3 @@
-data "aws_ami" "kkm_docker_ami" {
-  owners = ["self"]
-
-  filter {
-    name   = "image-id"
-    values = ["ami-08643f3d47b5e8eca"]
-  }
-}
-
-data "aws_iam_policy_document" "ec2_assume_role_policy_doc" {
-  statement {
-    actions = ["sts:AssumeRole"]
-
-    principals {
-      type        = "Service"
-      identifiers = ["ec2.amazonaws.com"]
-    }
-  }
-}
-
 data "aws_iam_policy_document" "s3_access_policy_doc" {
   dynamic "statement" {
     for_each = var.s3_buckets
