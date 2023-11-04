@@ -7,7 +7,7 @@
 
 resource "aws_iam_role" "lambda_role" {
   name               = "cvrDkTitleLambdaRole"
-  assume_role_policy = data.aws_iam_policy_document.lambda_assume_role_policy_doc.json
+  assume_role_policy = var.lambda_assume_role_policy_json
 }
 
 resource "aws_iam_role_policy" "lambda_s3_access" {

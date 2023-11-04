@@ -42,9 +42,10 @@ module "cloudfront" {
 }
 
 module "lambda" {
-  source = "./compute/lambda"
-}
+  source                         = "./compute/lambda"
+  lambda_assume_role_policy_json = data.aws_iam_policy_document.lambda_assume_role_policy_doc.json
 
+}
 
 ## Der skal ikke være mere i main
 
