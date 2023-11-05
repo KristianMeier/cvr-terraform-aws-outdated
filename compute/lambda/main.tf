@@ -1,20 +1,6 @@
-#
-#
-# After Code Review
-# This needs to be split into lanbda and lambde roles/permissions.
-#
-#
-
 resource "aws_iam_role" "lambda_role" {
-  name               = "cvrDkTitleLambdaRole"
+  name               = "LambdaRoleCvrDk"
   assume_role_policy = var.lambda_assume_role_policy_json
-}
-
-resource "aws_iam_role_policy" "lambda_s3_access" {
-  name   = "LambdaS3AccessPolicy"
-  role   = aws_iam_role.lambda_role.id
-  policy = data.aws_iam_policy_document.s3_access_policy_doc.json
-
 }
 
 resource "aws_iam_role_policy_attachment" "lambda_logs" {
@@ -34,7 +20,5 @@ resource "aws_lambda_permission" "apigw" {
   action        = "lambda:InvokeFunction"
   function_name = aws_lambda_function.cvr_dk.function_name
   principal     = "apigateway.amazonaws.com"
-  source_arn    = "${aws_api_gateway_rest_api.api.execution_arn}/*/*"
+  source_arn    = var.api_gateway_execution_arn
 }
-
-

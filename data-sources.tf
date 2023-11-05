@@ -66,3 +66,9 @@ data "aws_iam_policy_document" "vpc_flow_logs_service_assume_role_policy_doc" {
   }
 }
 
+data "aws_ssm_parameter" "public_key" {
+  name = "public_key_content"
+}
+
+
+

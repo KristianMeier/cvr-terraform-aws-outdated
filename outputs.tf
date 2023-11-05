@@ -1,14 +1,8 @@
-output "kkm_zone_name_servers" {
-  value = aws_route53_zone.kkm_zone.name_servers
+output "api_gateway_url" {
+  value       = module.api_gateway.api_url
+  description = "The URL endpoint for the API Gateway"
 }
 
-output "asg_name" {
-  value = aws_autoscaling_group.dev_node_asg.name
+output "cloudfront_distribution_domain_name" {
+  value = module.cloudfront_bucket.cloudfront_domain_name
 }
-
-
-
-
-
-
-

@@ -1,16 +1,8 @@
 locals {
-  dvo                 = tolist(aws_acm_certificate.cert.domain_validation_options)
+  dvo = tolist(aws_acm_certificate.cert.domain_validation_options)
+  # lambda_endpoint     = "${module.api_gateway.api_url}/"
   lambda_endpoint     = "${module.api_gateway.api_url}/"
-  cloudfront_endpoint = "https://${module.cloudfront.cloudfront_domain}/"
-
-  user_data_script_test = <<-EOT
-    #!/bin/bash
-    yum update -y
-    yum install -y httpd
-    systemctl start httpd
-    systemctl enable httpd
-    echo "<h1>Krilles Lambda Endpoint: <a href="${local.lambda_endpoint}">Link</a></h1>" > /var/www/html/index.html
-  EOT
+  cloudfront_endpoint = "https://${module.cloudfront_bucket.cloudfront_domain_name}/"
 
   user_data_script = <<-EOT
     #!/bin/bash
@@ -36,5 +28,14 @@ locals {
     sudo chmod +x /usr/local/bin/docker-compose
     sudo ln -s /usr/local/bin/docker-compose /usr/bin/docker-compose
     sudo ENV=prod docker-compose up
+  EOT
+
+  user_data_script_test = <<-EOT
+    #!/bin/bash
+    yum update -y
+    yum install -y httpd
+    systemctl start httpd
+    systemctl enable httpd
+    echo "<h1>Krilles Lambda Endpoint: <a href="${local.lambda_endpoint}">Link</a></h1>" > /var/www/html/index.html
   EOT
 }

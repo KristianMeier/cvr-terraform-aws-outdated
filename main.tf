@@ -1,50 +1,44 @@
-# Terraform Block: Defines the required Terraform version and backend configuration where the state files will be stored.
-
-# Provider Block: Specifies the provider(s) (e.g., AWS, Azure, Google Cloud) along with any configuration details such as version, region, and credentials.
-
 terraform {
   required_version = ">= 0.14.0"
 
-  # CLI driven 
   cloud {
     organization = "krme-org"
     workspaces {
       name = "terraform-cvr"
     }
   }
+
   required_providers {
     aws = {
       source = "hashicorp/aws"
     }
   }
-
-  # VCS-driven
-  # backend "remote" {
-  #   hostname     = "app.terraform.io"
-  #   organization = "krme-org"
-
-  #   workspaces {
-  #     name = "terraform-cvr"
-  #   }
-  # }
 }
 
 provider "aws" {
   region = "eu-north-1"
 }
 
+### Modules
 module "api_gateway" {
   source = "./networking/api_gateway"
-}
-
-module "cloudfront" {
-  source = "./storage/s3"
 }
 
 module "lambda" {
   source                         = "./compute/lambda"
   lambda_assume_role_policy_json = data.aws_iam_policy_document.lambda_assume_role_policy_doc.json
+  api_gateway_execution_arn      = module.api_gateway.execution_arn
+}
 
+module "cloudfront_bucket" {
+  source            = "./modules/s3_module"
+  bucket_name       = "kkm-terraform-cloudfront-bucket"
+  create_cloudfront = true
+}
+
+module "logs" {
+  source      = "./modules/s3_module"
+  bucket_name = "kkm-terraform-logs-bucket"
 }
 
 ## Der skal ikke være mere i main
@@ -130,7 +124,7 @@ resource "aws_security_group" "mtc_sg" {
 
 resource "aws_key_pair" "dev_key_pair" {
   key_name   = "dev_node_key"
-  public_key = var.public_key_content
+  public_key = data.aws_ssm_parameter.public_key.value
 }
 
 resource "aws_placement_group" "spread_pg" {
