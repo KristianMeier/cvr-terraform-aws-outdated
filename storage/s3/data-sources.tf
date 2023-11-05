@@ -19,7 +19,7 @@ data "aws_iam_policy_document" "cloudfront_s3_access_policy_doc_module" {
 
   statement {
     actions   = ["s3:GetObject"]
-    resources = ["${aws_s3_bucket.my_bucket.arn}/*"]
+    resources = ["${aws_s3_bucket.bucket.arn}/*"]
     principals {
       type        = "AWS"
       identifiers = [aws_cloudfront_origin_access_identity.oai[0].iam_arn]

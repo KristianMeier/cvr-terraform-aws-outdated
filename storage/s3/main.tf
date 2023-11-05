@@ -1,11 +1,9 @@
-
-
-resource "aws_s3_bucket" "my_bucket" {
+resource "aws_s3_bucket" "bucket" {
   bucket = var.bucket_name
 }
 
-resource "aws_s3_bucket_server_side_encryption_configuration" "my_bucket_sse" {
-  bucket = aws_s3_bucket.my_bucket.id
+resource "aws_s3_bucket_server_side_encryption_configuration" "bucket_sse" {
+  bucket = aws_s3_bucket.bucket.id
 
   rule {
     apply_server_side_encryption_by_default {
@@ -14,8 +12,8 @@ resource "aws_s3_bucket_server_side_encryption_configuration" "my_bucket_sse" {
   }
 }
 
-resource "aws_s3_bucket_lifecycle_configuration" "my_bucket_lifecycle" {
-  bucket = aws_s3_bucket.my_bucket.id
+resource "aws_s3_bucket_lifecycle_configuration" "bucket_lifecycle" {
+  bucket = aws_s3_bucket.bucket.id
 
   rule {
     id     = "log"
@@ -38,33 +36,32 @@ resource "aws_iam_policy" "s3_access_policy_module" {
   policy      = data.aws_iam_policy_document.s3_access_policy_doc_module.json
 }
 
-resource "aws_s3_bucket_versioning" "my_bucket_versioning" {
-  bucket = aws_s3_bucket.my_bucket.id
+resource "aws_s3_bucket_versioning" "bucket_versioning" {
+  bucket = aws_s3_bucket.bucket.id
 
   versioning_configuration {
     status = "Enabled"
   }
 }
 
-resource "aws_s3_bucket_policy" "my_bucket_policy" {
+resource "aws_s3_bucket_policy" "bucket_policy" {
   count  = var.create_cloudfront ? 1 : 0
-  bucket = aws_s3_bucket.my_bucket.id
+  bucket = aws_s3_bucket.bucket.id
   policy = data.aws_iam_policy_document.cloudfront_s3_access_policy_doc_module[0].json
 }
 
-
 resource "aws_cloudfront_origin_access_identity" "oai" {
   count   = var.create_cloudfront ? 1 : 0
-  comment = "OAI for ${aws_s3_bucket.my_bucket.bucket} bucket"
+  comment = "OAI for S3 bucket ${var.bucket_name}"
 }
 
-resource "aws_cloudfront_distribution" "s3_distribution" {
+resource "aws_cloudfront_distribution" "distribution" {
   count   = var.create_cloudfront ? 1 : 0
   enabled = true
 
   origin {
-    domain_name = aws_s3_bucket.my_bucket.bucket_regional_domain_name
-    origin_id   = "S3Origin${aws_s3_bucket.my_bucket.id}"
+    domain_name = aws_s3_bucket.bucket.bucket_regional_domain_name
+    origin_id   = "S3Origin-${var.bucket_name}"
 
     s3_origin_config {
       origin_access_identity = aws_cloudfront_origin_access_identity.oai[0].cloudfront_access_identity_path
@@ -74,7 +71,7 @@ resource "aws_cloudfront_distribution" "s3_distribution" {
   default_cache_behavior {
     allowed_methods  = ["GET", "HEAD", "OPTIONS"]
     cached_methods   = ["GET", "HEAD", "OPTIONS"]
-    target_origin_id = "S3Origin${aws_s3_bucket.my_bucket.id}"
+    target_origin_id = "S3Origin-${var.bucket_name}"
 
     forwarded_values {
       query_string = false
@@ -100,6 +97,6 @@ resource "aws_cloudfront_distribution" "s3_distribution" {
   }
 
   tags = {
-    Name = "${aws_s3_bucket.my_bucket.bucket} CloudFront Distribution"
+    Name = "CFDistribution-${var.bucket_name}"
   }
 }
