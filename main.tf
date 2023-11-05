@@ -25,9 +25,8 @@ module "api_gateway" {
 }
 
 module "lambda" {
-  source                         = "./compute/lambda"
-  lambda_assume_role_policy_json = data.aws_iam_policy_document.lambda_assume_role_policy_doc.json
-  api_gateway_execution_arn      = module.api_gateway.execution_arn
+  source                    = "./compute/lambda"
+  api_gateway_execution_arn = module.api_gateway.execution_arn
 }
 
 module "cloudfront_bucket" {
@@ -39,6 +38,10 @@ module "cloudfront_bucket" {
 module "logs_bucket" {
   source      = "./storage/s3"
   bucket_name = "kkm-terraform-logs-bucket"
+}
+
+module "dynamo_db" {
+  source = "./database/dynamo_db"
 }
 
 ## Der skal ikke være mere i main
@@ -120,6 +123,10 @@ resource "aws_security_group" "mtc_sg" {
     protocol    = "-1"
     cidr_blocks = ["0.0.0.0/0"]
   }
+}
+
+data "aws_ssm_parameter" "public_key" {
+  name = "public_key_content"
 }
 
 resource "aws_key_pair" "dev_key_pair" {

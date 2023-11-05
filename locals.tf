@@ -1,6 +1,5 @@
 locals {
-  dvo = tolist(aws_acm_certificate.cert.domain_validation_options)
-  # lambda_endpoint     = "${module.api_gateway.api_url}/"
+  dvo                 = tolist(aws_acm_certificate.cert.domain_validation_options)
   lambda_endpoint     = "${module.api_gateway.api_url}/"
   cloudfront_endpoint = "https://${module.cloudfront_bucket.cloudfront_domain_name}/"
 
@@ -36,6 +35,6 @@ locals {
     yum install -y httpd
     systemctl start httpd
     systemctl enable httpd
-    echo "<h1>Krilles Lambda Endpoint: <a href="${local.lambda_endpoint}">Link</a></h1>" > /var/www/html/index.html
+    echo "<h1>Krilles endspoints: <a href="${local.lambda_endpoint}">Lambda</a> and <a href="${local.cloudfront_endpoint}">Cloudfront</a> </h1>" > /var/www/html/index.html
   EOT
 }

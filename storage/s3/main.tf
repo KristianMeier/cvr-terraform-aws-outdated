@@ -30,10 +30,10 @@ resource "aws_s3_bucket_lifecycle_configuration" "bucket_lifecycle" {
   }
 }
 
-resource "aws_iam_policy" "s3_access_policy_module" {
+resource "aws_iam_policy" "s3_access_policy" {
   name        = "S3AccessPolicy-${var.bucket_name}"
-  description = "My policy that grants read access to a specific S3 bucket"
-  policy      = data.aws_iam_policy_document.s3_access_policy_doc_module.json
+  description = "Policy that grants read access to a specific S3 bucket"
+  policy      = data.aws_iam_policy_document.s3_access_policy_doc.json
 }
 
 resource "aws_s3_bucket_versioning" "bucket_versioning" {
@@ -47,7 +47,7 @@ resource "aws_s3_bucket_versioning" "bucket_versioning" {
 resource "aws_s3_bucket_policy" "bucket_policy" {
   count  = var.create_cloudfront ? 1 : 0
   bucket = aws_s3_bucket.bucket.id
-  policy = data.aws_iam_policy_document.cloudfront_s3_access_policy_doc_module[0].json
+  policy = data.aws_iam_policy_document.cloudfront_s3_access_policy_doc[0].json
 }
 
 resource "aws_cloudfront_origin_access_identity" "oai" {
@@ -62,7 +62,6 @@ resource "aws_cloudfront_distribution" "distribution" {
   origin {
     domain_name = aws_s3_bucket.bucket.bucket_regional_domain_name
     origin_id   = "S3Origin-${var.bucket_name}"
-
     s3_origin_config {
       origin_access_identity = aws_cloudfront_origin_access_identity.oai[0].cloudfront_access_identity_path
     }
