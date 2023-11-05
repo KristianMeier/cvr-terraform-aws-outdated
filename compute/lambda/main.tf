@@ -13,7 +13,7 @@ resource "aws_lambda_function" "cvr_dk" {
   handler       = "index.handler"
   runtime       = "nodejs18.x"
   role          = aws_iam_role.lambda_role.arn
-  filename      = "static/index.js.zip"
+  filename      = "./index.js.zip"
 }
 
 resource "aws_lambda_permission" "apigw" {

@@ -225,9 +225,9 @@ resource "aws_acm_certificate_validation" "cert_validation" {
 # TODO: Refactor this to a for_each loop
 resource "aws_route53_record" "cert_validation_1" {
   zone_id    = aws_route53_zone.kkm_zone.zone_id
-  name       = local.dvo[0].resource_record_name
-  type       = local.dvo[0].resource_record_type
-  records    = [local.dvo[0].resource_record_value]
+  name       = tolist(aws_acm_certificate.cert.domain_validation_options)[0].resource_record_name
+  type       = tolist(aws_acm_certificate.cert.domain_validation_options)[0].resource_record_type
+  records    = [tolist(aws_acm_certificate.cert.domain_validation_options)[0].resource_record_value]
   ttl        = 60
   depends_on = [aws_acm_certificate.cert]
 }
@@ -235,9 +235,9 @@ resource "aws_route53_record" "cert_validation_1" {
 # TODO: Refactor this to a for_each loop
 resource "aws_route53_record" "cert_validation_2" {
   zone_id    = aws_route53_zone.kkm_zone.zone_id
-  name       = local.dvo[1].resource_record_name
-  type       = local.dvo[1].resource_record_type
-  records    = [local.dvo[1].resource_record_value]
+  name       = tolist(aws_acm_certificate.cert.domain_validation_options)[1].resource_record_name
+  type       = tolist(aws_acm_certificate.cert.domain_validation_options)[1].resource_record_type
+  records    = [tolist(aws_acm_certificate.cert.domain_validation_options)[1].resource_record_value]
   ttl        = 60
   depends_on = [aws_acm_certificate.cert]
 }
@@ -282,12 +282,48 @@ resource "aws_lb_target_group" "backend" {
   vpc_id   = aws_vpc.mtc_vpc.id
 }
 
+locals {
+  user_data_script = <<-EOT
+    #!/bin/bash
+    # These 4 lines is just if it's provisioned via Terraform
+    echo "export CLOUDFRONT_ENDPOINT=${module.cloudfront_bucket.cloudfront_domain_name}" >> /etc/profile.d/env.sh
+    echo "export LAMBDA_ENDPOINT=${module.api_gateway.api_url}" >> /etc/profile.d/env.sh
+    chmod +x /etc/profile.d/env.sh
+    source /etc/profile.d/env.sh
+    # These 4 lines is just if it's provisioned via Terraform
+    sudo yum update -y
+    sudo yum install git -y
+    cd /home/ec2-user
+    sudo mkdir repo && cd repo
+    chmod -R 777 .
+    git clone https://github.com/KristianMeier/cvr-terraform-aws.git .
+    # Install Docker
+    sudo amazon-linux-extras install docker -y
+    sudo service docker start
+    sudo systemctl enable docker
+    sudo usermod -a -G docker ec2-user
+    # Install Docker Compose
+    sudo curl -L "https://github.com/docker/compose/releases/latest/download/docker-compose-$(uname -s)-$(uname -m)" -o /usr/local/bin/docker-compose
+    sudo chmod +x /usr/local/bin/docker-compose
+    sudo ln -s /usr/local/bin/docker-compose /usr/bin/docker-compose
+    sudo ENV=prod docker-compose up
+  EOT
+}
+
 resource "aws_launch_template" "dev_node_lt" {
   image_id               = "ami-0d4f49135e57daf78"
   name_prefix            = "dev-node-lt-"
   instance_type          = "t3.micro"
   key_name               = aws_key_pair.dev_key_pair.key_name
   vpc_security_group_ids = [aws_security_group.mtc_sg.id]
+  user_data              = base64encode(local.user_data_script)
+
+  block_device_mappings {
+    device_name = "/dev/sda1"
+    ebs {
+      volume_size = 10
+    }
+  }
 
   tag_specifications {
     resource_type = "instance"
@@ -296,6 +332,7 @@ resource "aws_launch_template" "dev_node_lt" {
     }
   }
 }
+
 
 resource "aws_autoscaling_group" "dev_node_asg" {
   name                = "dev-asg"
@@ -323,6 +360,7 @@ resource "aws_autoscaling_policy" "dev_node_scale_up" {
   autoscaling_group_name = aws_autoscaling_group.dev_node_asg.name
 }
 
+# monitoring
 resource "aws_cloudwatch_metric_alarm" "cpu_high" {
   alarm_name          = "cpu-usage-high"
   comparison_operator = "GreaterThanThreshold"
@@ -339,14 +377,6 @@ resource "aws_cloudwatch_metric_alarm" "cpu_high" {
   }
 
   alarm_actions = [aws_autoscaling_policy.dev_node_scale_up.arn]
-}
-
-resource "aws_autoscaling_policy" "dev_node_scale_down" {
-  name                   = "scale-down"
-  scaling_adjustment     = -1
-  adjustment_type        = "ChangeInCapacity"
-  cooldown               = 300
-  autoscaling_group_name = aws_autoscaling_group.dev_node_asg.name
 }
 
 resource "aws_cloudwatch_metric_alarm" "cpu_low" {
@@ -366,4 +396,14 @@ resource "aws_cloudwatch_metric_alarm" "cpu_low" {
 
   alarm_actions = [aws_autoscaling_policy.dev_node_scale_down.arn]
 }
+
+resource "aws_autoscaling_policy" "dev_node_scale_down" {
+  name                   = "scale-down"
+  scaling_adjustment     = -1
+  adjustment_type        = "ChangeInCapacity"
+  cooldown               = 300
+  autoscaling_group_name = aws_autoscaling_group.dev_node_asg.name
+}
+
+
 
