@@ -31,13 +31,13 @@ module "lambda" {
 }
 
 module "cloudfront_bucket" {
-  source            = "./modules/s3_module"
+  source            = "./storage/s3"
   bucket_name       = "kkm-terraform-cloudfront-bucket"
   create_cloudfront = true
 }
 
-module "logs" {
-  source      = "./modules/s3_module"
+module "logs_bucket" {
+  source      = "./storage/s3"
   bucket_name = "kkm-terraform-logs-bucket"
 }
 

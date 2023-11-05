@@ -10,11 +10,11 @@ resource "aws_iam_role_policy" "vpc_flow_logs_assume_role_policy_doc" {
 }
 
 resource "aws_flow_log" "vpc_all_traffic_flow_log" {
-  log_destination      = module.logs.s3_bucket_arn
+  log_destination      = module.logs_bucket.s3_bucket_arn
   log_destination_type = "s3"
   traffic_type         = "ALL"
   vpc_id               = aws_vpc.mtc_vpc.id
 
   # Writes to the bucket, so must be created after
-  depends_on = [module.logs]
+  depends_on = [module.logs_bucket]
 }

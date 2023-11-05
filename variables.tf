@@ -7,6 +7,6 @@ variable "public_key_content" {
 variable "s3_buckets" {
   description = "A list of S3 bucket names"
   type        = list(string)
-  default     = ["cloudfront_bucket", "logs"]
+  default     = ["cloudfront_bucket", "logs_bucket"]
 }
 
