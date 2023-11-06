@@ -1,22 +1,11 @@
 terraform {
   required_version = ">= 0.14.0"
 
-  cloud {
-    organization = "krme-org"
-    workspaces {
-      name = "terraform-cvr"
-    }
-  }
-
   required_providers {
     aws = {
       source = "hashicorp/aws"
     }
   }
-}
-
-provider "aws" {
-  region = "eu-north-1"
 }
 
 # Compute
@@ -66,13 +55,13 @@ module "subnet" {
 
 module "cloudfront_bucket" {
   source            = "./storage/s3"
-  bucket_name       = "kkm-terraform-cloudfront-bucket"
+  bucket_name       = var.cloudfront_bucket_name
   create_cloudfront = true
 }
 
 module "logs_bucket" {
   source      = "./storage/s3"
-  bucket_name = "kkm-terraform-logs-bucket"
+  bucket_name = var.flow_logs_bucket
 }
 
 
@@ -88,7 +77,7 @@ module "key_pair" {
 
 
 # Notifications
-module sns {
+module "sns" {
   source = "./notifications/sns"
 }
 
