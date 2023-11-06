@@ -1,28 +1,30 @@
-
 locals {
-  user_data_script = <<-EOT
+    user_data_app = <<-EOT
     #!/bin/bash
-    # These 4 lines is just if it's provisioned via Terraform
+
+    # Export variables
     echo "export CLOUDFRONT_ENDPOINT=${module.cloudfront_bucket.cloudfront_domain_name}" >> /etc/profile.d/env.sh
     echo "export LAMBDA_ENDPOINT=${module.api_gateway.api_url}" >> /etc/profile.d/env.sh
     chmod +x /etc/profile.d/env.sh
     source /etc/profile.d/env.sh
-    # These 4 lines is just if it's provisioned via Terraform
-    sudo yum update -y
-    sudo yum install git -y
+    
+    # Clone repository
     cd /home/ec2-user
-    sudo mkdir repo && cd repo
+    mkdir repo && cd repo
     chmod -R 777 .
-    git clone https://github.com/KristianMeier/cvr-terraform-aws.git .
-    # Install Docker
-    sudo amazon-linux-extras install docker -y
-    sudo service docker start
-    sudo systemctl enable docker
-    sudo usermod -a -G docker ec2-user
-    # Install Docker Compose
-    sudo curl -L "https://github.com/docker/compose/releases/latest/download/docker-compose-$(uname -s)-$(uname -m)" -o /usr/local/bin/docker-compose
-    sudo chmod +x /usr/local/bin/docker-compose
-    sudo ln -s /usr/local/bin/docker-compose /usr/bin/docker-compose
-    sudo ENV=prod docker-compose up
+    git clone https://${data.aws_ssm_parameter.github_token.value}@github.com/KristianMeier/cvr-dockerized.git .
+
+    # Run app with docker-compose
+    ENV=prod docker-compose up
   EOT
+
+
+  user_data_test = <<-EOT
+    #!/bin/bash
+    yum update -y
+    yum install -y httpd
+    systemctl start httpd
+    systemctl enable httpd
+    echo "<h1><a href="${module.api_gateway.api_url}/">Test Endpoint</a></h1>" > /var/www/html/index.html
+    EOT
 }
